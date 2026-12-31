@@ -1,0 +1,23 @@
+{
+  "id": "radar-compass",
+  "title": "Radar Compass",
+  "by": "Outpost contributors",
+  "description": "See which way the camera points on the ground. The compass direction and bearing in degrees sit beside the radar range.",
+  "art": "amber",
+  "license": "You may use, modify and share this original HUD manifest with credit to Outpost contributors. This permission covers only the manifest.",
+  "releases": [
+    {
+      "manifest": {
+        "id": "radar-compass",
+        "version": "1.0.0",
+        "capability": "web.hud/1",
+        "requires": {},
+        "features": [
+          "radar-compass"
+        ]
+      },
+      "publishedAt": "2026-12-30T12:03:19.000Z",
+      "notes": "The bearing follows the camera as you turn the view."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "precision-target",
+  "title": "Precision Target",
+  "by": "Outpost contributors",
+  "description": "See the distance to your active ground target in tenths of a meter at close range. Check its remaining health as a percentage when visible.",
+  "art": "ice",
+  "license": "You may use, modify and share this original HUD manifest with credit to Outpost contributors. This permission covers only the manifest.",
+  "releases": [
+    {
+      "manifest": {
+        "id": "precision-target",
+        "version": "1.0.0",
+        "capability": "web.hud/1",
+        "requires": {},
+        "features": [
+          "precision-target"
+        ]
+      },
+      "publishedAt": "2026-12-30T12:03:19.000Z",
+      "notes": "Uses the health information already visible for the selected target."
+    }
+  ]
+}

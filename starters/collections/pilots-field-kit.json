@@ -1,0 +1,36 @@
+{
+  "kind": "outpost-collection",
+  "schema": 1,
+  "collection": {
+    "id": "pilots-field-kit",
+    "title": "Field Kit",
+    "by": "Outpost contributors",
+    "description": "Track health and action by the numbers on the ground. Add more precise target distances, a compass beside the radar, or both.",
+    "art": "dusk",
+    "revisions": [
+      {
+        "revision": 1,
+        "publishedAt": "2026-12-30T12:03:19.000Z",
+        "notes": "Numeric Vitals is included. Choose Precision Target and Radar Compass independently.",
+        "required": [
+          {
+            "project": "numeric-vitals",
+            "version": "1.0.0"
+          }
+        ],
+        "optional": [
+          {
+            "project": "precision-target",
+            "version": "1.0.0"
+          },
+          {
+            "project": "radar-compass",
+            "version": "1.0.0"
+          }
+        ]
+      }
+    ]
+  },
+  "revision": 1,
+  "choices": []
+}

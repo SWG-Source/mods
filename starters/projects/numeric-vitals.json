@@ -1,0 +1,23 @@
+{
+  "id": "numeric-vitals",
+  "title": "Numeric Vitals",
+  "by": "Outpost contributors",
+  "description": "Check your health and action on the ground HUD. Each readout shows the current value, maximum and percentage remaining.",
+  "art": "copper",
+  "license": "You may use, modify and share this original HUD manifest with credit to Outpost contributors. This permission covers only the manifest.",
+  "releases": [
+    {
+      "manifest": {
+        "id": "numeric-vitals",
+        "version": "1.0.0",
+        "capability": "web.hud/1",
+        "requires": {},
+        "features": [
+          "vitals"
+        ]
+      },
+      "publishedAt": "2026-12-30T12:03:19.000Z",
+      "notes": "Shows your own health and action so you can check both at a glance."
+    }
+  ]
+}

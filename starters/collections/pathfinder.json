@@ -1,0 +1,32 @@
+{
+  "kind": "outpost-collection",
+  "schema": 1,
+  "collection": {
+    "id": "pathfinder",
+    "title": "Pathfinder",
+    "by": "Outpost contributors",
+    "description": "Find your bearings on the ground with a compass beside the radar. Add Precision Target to judge the last few meters as you approach.",
+    "art": "canopy",
+    "revisions": [
+      {
+        "revision": 1,
+        "publishedAt": "2026-12-30T12:03:19.000Z",
+        "notes": "Radar Compass follows the camera. The optional target display adds close-range detail and a percentage for visible target health.",
+        "required": [
+          {
+            "project": "radar-compass",
+            "version": "1.0.0"
+          }
+        ],
+        "optional": [
+          {
+            "project": "precision-target",
+            "version": "1.0.0"
+          }
+        ]
+      }
+    ]
+  },
+  "revision": 1,
+  "choices": []
+}
