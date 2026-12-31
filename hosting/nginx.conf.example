@@ -1,0 +1,38 @@
+# Within nginx's http block. Supply a dedicated domain, its certificate
+# and the standalone catalog port. Keep the player gateway on a different port.
+server {
+    listen 443 ssl;
+    server_name mods.example.org;
+    ssl_certificate     /etc/nginx/tls/mods.example.org/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/mods.example.org/privkey.pem;
+
+    access_log off;
+    client_max_body_size 8k;
+    proxy_cache off;
+    proxy_pass_request_headers off;
+
+    # Keep the community routes ahead of the public catalog match.
+    location ~ ^/outpost/community/(state|action|download)$ {
+        proxy_pass http://127.0.0.1:8790;
+        proxy_buffering off;
+        proxy_set_header Host $http_host;
+        proxy_set_header Origin $http_origin;
+        proxy_set_header Cookie $http_cookie;
+        proxy_set_header Content-Type $http_content_type;
+        proxy_set_header Content-Encoding $http_content_encoding;
+        proxy_set_header X-Outpost-Token $http_x_outpost_token;
+        proxy_set_header Sec-Fetch-Site $http_sec_fetch_site;
+        proxy_set_header Sec-Fetch-Mode $http_sec_fetch_mode;
+    }
+
+    location ~ ^/outpost/community(/|$) { return 404; }
+    location ~ ^/outpost/api/(?!state$) { return 404; }
+
+    # The standalone host provides the UI, state and signed files.
+    location ~ ^/outpost(/|$)|^/dds[.]js$ {
+        limit_except GET { deny all; }
+        proxy_pass http://127.0.0.1:8790;
+    }
+
+    location / { return 404; }
+}

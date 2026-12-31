@@ -2,9 +2,16 @@
 
 This branch holds the Web Client’s mod catalog and release records. The [original archive collection](https://github.com/SWG-Source/mods/tree/master) stays on its own branch. Check each author’s terms before sharing their work.
 
+## Find your starting point
+
+- **Players** can [connect a Web Client](#connect-a-web-client) or [choose a collection](#start-with-a-collection).
+- **Creators** can [submit a mod or collection](docs/Submissions.md) from a public GitHub project.
+- **Reviewers** can [check for upstream changes](docs/Submissions.md#check-for-upstream-changes) and [publish approved releases](docs/Publishing.md).
+- **Galaxy operators** can [start a separate registry](docs/Publishing.md#start-a-separate-galaxy-registry) and [host community feedback](docs/Hosting.md).
+
 ## Connect a Web Client
 
-Open **Mods → Registries → SWG Source** in a compatible Web Client. Connect to check for new listings and reviewed downloads. You can pause automatic checks and keep the last verified catalog.
+Open **Mods → Registries → SWG Source** in a compatible Web Client. Connect to check for new listings and reviewed downloads. Choose **Review** on a file to inspect it directly. You can pause automatic checks and keep the last verified catalog.
 
 The [connection file](outpost/registry.json) points to the [signed catalog](outpost/v1/catalog.json) and its [signed file index](outpost/v1/files.json). Both use the [same public key](outpost/public.pem). Confirm this SHA-256 fingerprint of the Ed25519 public key against an independent copy from the publisher.
 
