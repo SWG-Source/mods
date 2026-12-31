@@ -1,0 +1,11 @@
+{
+  "format": "outpost-submission/1",
+  "kind": "project",
+  "id": "precision-target",
+  "version": "1.0.0",
+  "repository": "SWG-Source/mods",
+  "revision": "cbada7a8436ba846d315a1f1e5d5f1a3c9ee4e52",
+  "path": "starters/projects/precision-target.json",
+  "bytes": 801,
+  "sha256": "2e2d1bc800a61ade77a298922c72b129425a83bebf1f635b4e01a5bd8da4c4f3"
+}

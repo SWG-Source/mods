@@ -2,6 +2,18 @@
 
 This branch holds the Web Client’s mod catalog and release records. The [original archive collection](https://github.com/SWG-Source/mods/tree/master) stays on its own branch. Check each author’s terms before sharing their work.
 
+## Connect a Web Client
+
+Open **Mods → Registries → SWG Source** in a compatible Web Client. Connect to check for new listings and reviewed downloads. You can pause automatic checks and keep the last verified catalog.
+
+The [connection file](outpost/registry.json) points to the [signed catalog](outpost/v1/catalog.json) and its [signed file index](outpost/v1/files.json). Both use the [same public key](outpost/public.pem). Confirm this SHA-256 fingerprint of the Ed25519 public key against an independent copy from the publisher.
+
+```text
+5de75d0f5be4752d3996d27899abd268c2f392bc3153780482268c226e06e305
+```
+
+A verified download matches the reviewed JSON at its exact GitHub revision. Check its requirements before applying it. Galaxy features such as Razor Crest POB also require a participating server and matching client files.
+
 ## Start with a collection
 
 | Collection | What it includes | Optional extras |

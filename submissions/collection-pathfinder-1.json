@@ -1,0 +1,11 @@
+{
+  "format": "outpost-submission/1",
+  "kind": "collection",
+  "id": "pathfinder",
+  "version": "1",
+  "repository": "SWG-Source/mods",
+  "revision": "cbada7a8436ba846d315a1f1e5d5f1a3c9ee4e52",
+  "path": "starters/collections/pathfinder.json",
+  "bytes": 891,
+  "sha256": "41bbc8e5aeba363be46e4947c864e44960f8b8fa47792db1a2994b87df63e015"
+}

@@ -1,0 +1,11 @@
+{
+  "format": "outpost-submission/1",
+  "kind": "project",
+  "id": "numeric-vitals",
+  "version": "1.0.0",
+  "repository": "SWG-Source/mods",
+  "revision": "cbada7a8436ba846d315a1f1e5d5f1a3c9ee4e52",
+  "path": "starters/projects/numeric-vitals.json",
+  "bytes": 767,
+  "sha256": "3095f7bd40f60d7cbdfc7aac5a4adb9d08be166c8e8cef2b18214002814ededa"
+}

@@ -1,0 +1,11 @@
+{
+  "format": "outpost-submission/1",
+  "kind": "collection",
+  "id": "pilots-field-kit",
+  "version": "1",
+  "repository": "SWG-Source/mods",
+  "revision": "cbada7a8436ba846d315a1f1e5d5f1a3c9ee4e52",
+  "path": "starters/collections/pilots-field-kit.json",
+  "bytes": 939,
+  "sha256": "617aee783701225c9a7ffed7afe840bdcdc4319314e69d2969951d45e549cb1a"
+}

@@ -1,0 +1,11 @@
+{
+  "format": "outpost-submission/1",
+  "kind": "project",
+  "id": "radar-compass",
+  "version": "1.0.0",
+  "repository": "SWG-Source/mods",
+  "revision": "cbada7a8436ba846d315a1f1e5d5f1a3c9ee4e52",
+  "path": "starters/projects/radar-compass.json",
+  "bytes": 755,
+  "sha256": "ec4b7481061182f1776a6c46f73c83a03883ca3529314136ba67ccb2a6695b3c"
+}
