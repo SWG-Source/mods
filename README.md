@@ -6,7 +6,7 @@ This branch holds the Web Client’s mod catalog and release records. The [origi
 
 - **Players** can [connect a Web Client](#connect-a-web-client) or [choose a collection](#start-with-a-collection).
 - **Creators** can [submit a mod or collection](docs/Submissions.md) from a public GitHub project.
-- **Reviewers** can [check for upstream changes](docs/Submissions.md#check-for-upstream-changes) and [publish approved releases](docs/Publishing.md).
+- **Reviewers** can [review a pull request without a signing key](docs/Submissions.md#review-a-pull-request), [check for upstream changes](docs/Submissions.md#check-for-upstream-changes) or [publish approved releases](docs/Publishing.md).
 - **Galaxy operators** can [start a separate registry](docs/Publishing.md#start-a-separate-galaxy-registry) and [host community feedback](docs/Hosting.md).
 
 ## Connect a Web Client

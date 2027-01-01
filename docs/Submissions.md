@@ -45,13 +45,30 @@ For your own release, change the repository, path and expected fields. Use only 
 
 The path must exist in the Git tree at the selected commit. A link to a release attachment cannot substitute for the exported JSON. The tool reads the public repository’s identity, exact source revision and file, then prints the owner, credit and terms for your review. Check those details against the original project. The optional `--kind`, `--id` and `--version` arguments stop the command if the export differs from your expectation.
 
-Without `--out` the proposal goes to standard output. The review summary goes to standard error. Existing output files are never overwritten. Inspecting a proposal downloads the pinned source again and compares its size, SHA-256, format, ID and version.
+Without `--out` the proposal goes to standard output. The review summary goes to standard error. Existing output files are never overwritten. Inspecting a proposal downloads the pinned source again and compares its size, SHA-256, format, ID and version. It reports the current GitHub owner and repository IDs. For a dependency check against the full catalog, [review the pull request](#review-a-pull-request).
 
 ## Request review
 
 Open a pull request against `SWG-Source/mods` on `outpost-registry`. Include just the new record under `submissions/KIND-ID-VERSION.json`, following the [existing records](../submissions/). Describe who controls the repository, link the source and redistribution terms, and explain changed dependencies and compatibility. Name any required galaxy changes. Keep credentials, private evidence and signing materials out of the pull request.
 
-Reviewers should use the trusted tools and client checkout to inspect the proposed record. Check repository and owner IDs, verify that the submitter has authority, read the contributor’s license, and compare the release with the previously approved history. Review all dependencies and collection extras against the target catalog. A matching hash verifies file identity. It cannot establish permission, prove an account’s authority or establish in-game behavior.
+## Review a pull request
+
+Run from an independently trusted checkout of `SWG-Source/mods` on `outpost-registry` with Node.js 24 or newer. Set `WEB` to your trusted Web Client source, `PIN` to the independently confirmed publisher fingerprint and `PR` to the number of an [open registry pull request](https://github.com/SWG-Source/mods/pulls?q=is%3Apr+is%3Aopen+base%3Aoutpost-registry). Leave the contributor’s branch on GitHub. No checkout of their changes, GitHub token or signing key is needed.
+
+```sh
+WORK=$(mktemp -d) && node tools/publish.mjs review-pr "$PR" \
+  --web "$WEB" --fingerprint "$PIN" --out "$WORK/candidate"
+```
+
+The command checks the signatures and fingerprint against the live catalog and file index. It pins the PR base and head, confirms the base holds that same signed release and accepts only new regular `submissions/KIND-ID-VERSION.json` files. Submit up to 256 records of at most 16 KiB each. Each upstream export can use up to 2 MiB and the batch can use up to 16 MiB. The publisher checks every new export and resolves dependencies and collection choices against the complete candidate, including other additions in the PR. It rechecks the PR before writing. Nothing is installed, signed, posted or merged.
+
+On success, open the four files in `$WORK/candidate` and keep them private.
+
+1. **pull-request.json** records the submitter, base and head commits, immutable source links, file digests, and GitHub owner and repository IDs. Compare the IDs with earlier review records. Confirm permission with the author and read the license. An account name or matching file hash alone cannot establish permission.
+2. **catalog.json** and **files.json** contain the unsigned candidate. Compare them with the published `catalog` and `index` objects. Check credit, compatibility, release history, required dependencies and optional choices. Record gameplay evidence separately.
+3. **review.json** records the exact additions and previous release digests. Match the PR head with GitHub again before handing it to the [publisher](Publishing.md). Any revision or registry change needs a fresh review.
+
+Stop on any error. If GitHub limits requests, retry after the reported time. Split large batches across smaller PRs if they exhaust the public request allowance in one run. If the live release differs, refresh the trusted registry checkout and confirm the fingerprint independently. Retry with a new output directory. The [upstream scan](#check-for-upstream-changes) follows existing listings only.
 
 ## Check for upstream changes
 

@@ -6,6 +6,7 @@ import { isAbsolute, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
+import { readPullRequest } from './pull-request.mjs';
 
 const MAX = 2 * 1024 * 1024;
 const SHA = /^[a-f0-9]{40}$/;
@@ -218,10 +219,27 @@ function github(schema, signal) {
 function credits({ row, document }) {
   const item = document.collection || document;
   return {
-    title: item.title, credit: item.by, license: item.license,
-    declaredSource: item.source, choices: document.choices,
+    title: item.title, credit: item.by,
+    ...(item.license !== undefined && { license: item.license }),
+    ...(item.source !== undefined && { declaredSource: item.source }),
+    ...(document.choices !== undefined && { choices: document.choices }),
     link: `https://github.com/${row.repository}/blob/${row.revision}/${row.path}`
   };
+}
+
+// Resolve the repository separately from downloading its pinned bytes. The
+// current owner's numerical ID is evidence for a human reviewer, not consent.
+function provenance(schema) {
+  const locate = github(schema);
+  return async (row, document) => {
+    const source = await locate(row.repository, row.path, { type: 'commit', name: row.revision });
+    return { row, source, ...credits({ row, document }) };
+  };
+}
+
+export async function reviewPullRequest(number, web, baseline) {
+  const schema = await rules(web);
+  return readPullRequest(number, baseline, schema, readPublic, provenance(schema));
 }
 
 async function propose(options, schema, signal) {
@@ -292,7 +310,8 @@ async function main(argv) {
   if (command === 'inspect') {
     const row = schema.read(file);
     const { document } = await inspectSubmission(row, web);
-    console.log(JSON.stringify({ checkedAt: now(), row, ...credits({ row, document }) }, null, 2));
+    const details = await provenance(schema)(row, document);
+    console.log(JSON.stringify({ checkedAt: now(), ...details }, null, 2));
     return;
   }
   await monitor(command, options, schema);

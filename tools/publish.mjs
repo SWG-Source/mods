@@ -6,9 +6,11 @@ import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { inspectSubmission } from './submissions.mjs';
+import { inspectSubmission, reviewPullRequest } from './submissions.mjs';
 
-const help = `node tools/publish.mjs COMMAND --web DIR --fingerprint SHA256 [--registry outpost]
+const help = `node tools/publish.mjs review-pr NUMBER --web DIR --fingerprint SHA256 --out NEW_DRAFT
+  Review a public SWG-Source/mods proposal against the live registry without a signing key.
+node tools/publish.mjs COMMAND --web DIR --fingerprint SHA256 [--registry outpost]
   prepare [--initialize] --out NEW_DRAFT [--core CLIENT_AND_FEATURES.json] SUBMISSION.json ...
   sign [--initialize] --draft DIR --approve SHA256 --private-key KEY --out NEW_RELEASE
   verify [--live] [--audit]
@@ -26,14 +28,18 @@ const inside = (parent, path) => {
 
 function options(command, args) {
   const extra = {
+    'review-pr': ['out'],
     prepare: ['initialize', 'core', 'out'],
     sign: ['initialize', 'draft', 'approve', 'private-key', 'out'],
     verify: ['live', 'audit'],
   };
   if (!Object.hasOwn(extra, command)) fail(help);
-  const opts = Object.fromEntries(['web', 'registry', 'fingerprint', ...extra[command]].map(name =>
+  const reviewing = command === 'review-pr';
+  const names = ['web', 'fingerprint', ...extra[command]];
+  if (!reviewing) names.push('registry');
+  const opts = Object.fromEntries(names.map(name =>
     [name, { type: ['initialize', 'live', 'audit'].includes(name) ? 'boolean' : 'string', multiple: true }]));
-  const { values, positionals } = parseArgs({ args, options: opts, strict: true, allowPositionals: command === 'prepare' });
+  const { values, positionals } = parseArgs({ args, options: opts, strict: true, allowPositionals: reviewing || command === 'prepare' });
   const result = Object.create(null);
   for (const [name, entries] of Object.entries(values)) {
     if (entries.length !== 1 || !entries[0]) fail('Supply one value for --' + name + '.');
@@ -41,6 +47,11 @@ function options(command, args) {
   }
   if (!result.web || !result.fingerprint || (command !== 'verify' && !result.out) ||
       (command === 'sign' && (!result.draft || !result.approve || !result['private-key']))) fail(help);
+  if (reviewing) {
+    if (positionals.length !== 1 || !/^[1-9][0-9]*$/.test(positionals[0]) || !Number.isSafeInteger(Number(positionals[0])))
+      fail('Supply one positive pull request number.');
+    return { ...result, number: Number(positionals[0]), live: true, registry: join(import.meta.dirname, '..', 'outpost') };
+  }
   return { ...result, submissions: positionals };
 }
 
@@ -49,6 +60,13 @@ async function run([command, ...args]) {
   const opt = options(command, args);
   const web = realpathSync(opt.web);
   const dir = realpathSync(opt.registry ?? 'outpost');
+  const root = resolve(import.meta.dirname, '..');
+  const out = opt.out && resolve(opt.out);
+  if (out) {
+    const parent = realpathSync(dirname(out));
+    if (existsSync(out) || [root, dir, web].some(location => inside(location, parent)))
+      fail('Use a new directory outside the registry and Web Client checkouts.');
+  }
   const load = file => import(pathToFileURL(join(web, file)).href);
   const { readCatalog, readDocument, readPublicKey, readSigningKey, verifyEnvelope, fingerprint } =
     await load('outpost/host/sign.mjs');
@@ -65,10 +83,19 @@ async function run([command, ...args]) {
   const previous = join(dir, 'v1');
   if (opt.initialize && existsSync(previous)) fail('Use --initialize only before the first publication.');
   if (!opt.initialize && !existsSync(previous)) fail('Restore the prior publication or explicitly initialize a new registry.');
-  const current = opt.initialize ? bundled : verifyEnvelope(readDocument(join(previous, 'catalog.json')), publicKey);
-  const oldIndex = opt.initialize ? null : checkFileIndex(readDocument(join(previous, 'files.json')), publicKey, current);
+  const signed = opt.initialize ? null : {
+    catalog: readDocument(join(previous, 'catalog.json')), files: readDocument(join(previous, 'files.json'))
+  };
+  const current = signed ? verifyEnvelope(signed.catalog, publicKey) : bundled;
+  const oldIndex = signed ? checkFileIndex(signed.files, publicKey, current) : null;
   const oldFiles = new Map((oldIndex?.files ?? []).map(row => [key(row), row]));
-  if (command === 'verify') {
+  const reviewing = command === 'review-pr';
+  if (reviewing) {
+    const feed = 'https://raw.githubusercontent.com/SWG-Source/mods/outpost-registry/outpost/v1/';
+    if (!identity.official || identity.url.href !== feed + 'catalog.json' || identity.files.href !== feed + 'files.json')
+      fail('Review pull requests using the trusted SWG-Source/mods registry checkout.');
+  }
+  if (command === 'verify' || reviewing) {
     validateUpgrade(bundled, current);
     if (opt.live) {
       const { createFeed } = await load('outpost/feed.mjs');
@@ -79,6 +106,8 @@ async function run([command, ...args]) {
           digest(accepted.index) !== digest(oldIndex))
         fail(client.describe(saved).error ?? accepted.fileError ?? 'The live catalog or index differs from the local release.');
     }
+  }
+  if (command === 'verify') {
     let bytes = 0;
     if (opt.audit) for (const row of oldFiles.values()) bytes += (await fetchDocument(row, current)).length;
     console.log(JSON.stringify({ sequence: current.sequence, fingerprint: identity.keyId, files: oldFiles.size,
@@ -89,7 +118,8 @@ async function run([command, ...args]) {
   // A draft is only a proposed input. Recompile from the trusted baseline and
   // immutable GitHub objects again before opening the private key.
   const draft = command === 'sign' ? readDocument(join(opt.draft, 'review.json')) : null;
-  const additions = draft ? draft.additions : opt.submissions.map(file => readDocument(file));
+  const request = reviewing ? await reviewPullRequest(opt.number, web, signed) : null;
+  const additions = request ? request.additions : draft ? draft.additions : opt.submissions.map(file => readDocument(file));
   if (!Array.isArray(additions) || additions.length > 256) fail('Review at most 256 files in one publication.');
   const core = draft ? draft.core : opt.core ? readDocument(opt.core) : null;
   if (!additions.length && !core) fail('Select one or more submissions or supply a reviewed core change.');
@@ -116,6 +146,7 @@ async function run([command, ...args]) {
     total += row.bytes;
     if (total > 16 * 1024 * 1024) fail('Split this review into batches of at most 16 MiB.');
     const { document, bytes } = await inspectSubmission(row, web);
+    if (request) await request.inspect(row, document);
     const project = row.kind === 'project';
     const item = project ? document : document.collection;
     const group = project ? catalog.projects : catalog.collections;
@@ -152,18 +183,19 @@ async function run([command, ...args]) {
   const approval = digest(review);
   const result = { sequence: catalog.sequence, fingerprint: identity.keyId, files: files.size, reviewedBytes: total,
     catalogSha256: index.catalogSha256, indexSha256: digest(index), approval };
-  const out = resolve(opt.out);
-  const parent = realpathSync(dirname(out));
-  const root = resolve(import.meta.dirname, '..');
-  if ([root, dir, web].some(location => inside(location, parent)))
-    fail('Use a new directory outside the registry and Web Client checkouts.');
   const write = (name, data) => writeFileSync(join(out, name), stable(data), { flag: 'wx', mode: 0o600, flush: true });
-  if (command === 'prepare') {
+  if (command === 'prepare' || reviewing) {
+    const receipt = request && await request.finish();
     mkdirSync(out, { mode: 0o700 });
     write('catalog.json', catalog);
     write('files.json', index);
     write('review.json', review);
-    console.log(JSON.stringify(result, null, 2));
+    if (receipt) {
+      const report = { unsigned: true, ...receipt, priorSequence: current.sequence, fingerprint: identity.keyId,
+        priorCatalog: review.priorCatalog, priorIndex: review.priorIndex, reviewSha256: approval };
+      write('pull-request.json', report);
+      console.log(JSON.stringify(report, null, 2));
+    } else console.log(JSON.stringify(result, null, 2));
     return;
   }
   if (approval !== opt.approve || digest(draft) !== approval ||
@@ -186,6 +218,6 @@ async function run([command, ...args]) {
 }
 
 run(process.argv.slice(2)).catch(error => {
-  console.error('Publication stopped. ' + error.message);
+  console.error((process.argv[2] === 'review-pr' ? 'Review stopped. ' : 'Publication stopped. ') + error.message);
   process.exitCode = 1;
 });

@@ -4,6 +4,8 @@ The registry publishes two small signed files. The catalog supplies listing hist
 
 ## Before reviewing a release
 
+For an open contribution, [review the pull request by number](Submissions.md#review-a-pull-request) without a signing key. The commands below also support a publisher preparing a release from reviewed local records.
+
 Work from the trusted `outpost-registry` branch of [SWG-Source/mods](https://github.com/SWG-Source/mods/tree/outpost-registry). Leave the legacy `master` branch alone. Use Node.js 24 or newer. Set `WEB` to the local [Web Client directory](https://github.com/SWG-Source/client-tools/tree/feature/jaffm-outpost/web-client) containing the registry reader. Both checkouts contain executable code. Review them independently of a submission. Read a proposed JSON file as data and never run commands or workflows from an untrusted pull request.
 
 Set the following local shell variables before running the commands.
