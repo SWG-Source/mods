@@ -27,9 +27,9 @@
       "title": "Republic Officer’s Residence & Furniture Pack",
       "by": "Old Flurry Development Team",
       "art": "ice",
-      "source": "https://github.com/edgewoodnm/SWG-2.0-64-bit-Source/tree/85d5ca8e6ec2a46863c55274db1c485258924431/old-flurry/buildings/republic-residence",
+      "source": "https://github.com/edgewoodnm/SWG-2.0-64-bit-Source/tree/cbde429f30c9467cbc02a1dabfb59f509bab9aa1/old-flurry/buildings/republic-residence",
       "description": "A sliding double door opens into a windowed salon with a workshop, HoloNet room, bedroom and bath. This SWG Source project pairs the unfurnished residence and its deed with 16 separately placeable furnishings. Arrange a crescent sofa around the hologram table’s floating skyline or set up a galley and serving bar. Six pieces support the Sit action. Old Flurry’s contributions are available for free, noncommercial use with credit under the Old Flurry Noncommercial Fan Art License 1.0. Preserve the notice and terms, identify changes and respect third-party rights.",
-      "requirement": "Available on Old Flurry Live. Ask your galaxy operator whether the residence is installed. The linked experimental source includes building and furnishing bindings, export tools and tests. Other operators must supply authorized artwork, shaders, native templates and matching client and server resources. Placement, doors, seating and storage require server integration."
+      "requirement": "Available on Old Flurry Live. Ask your galaxy operator whether the residence is installed. The experimental vanilla kit includes the original native fan art, 18 template pairs, seating, housing integration, storage guards and a client overlay builder. Operators need a complete SWG Source build, authorized stock game assets and a test galaxy. Follow the vanilla guide in the linked module."
     }
   ]
 }
