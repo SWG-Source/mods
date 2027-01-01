@@ -1,8 +1,16 @@
 # Choose a mod registry
 
-A registry is the list of projects, collections and galaxy features a publisher has reviewed. The creator keeps the files on GitHub. Your Web Client checks the publisher’s signature and verifies each file before opening it. Connecting leaves your selected profile, game files and launch settings alone.
+A registry lists projects, collections and galaxy features a publisher has reviewed. Creators keep their files on GitHub.
+
+## On this preview
+
+Open the [SWG Source registry](#registry) and choose **Check for updates**. The status tells you whether the catalog came from GitHub, a previous check in this browser or the copy bundled with the site. **Starter example** marks a sample project or collection in the signed listing.
+
+Use **Source and checksum** to check the creator’s file and commit. **Review** opens a verified file in this tab. **Download JSON** saves a copy. Neither action installs anything. To offer your own release, [follow the creator walkthrough](Submitting.md).
 
 ## Connect to SWG Source
+
+The steps below use [your own Web Client](#start). Connecting a publisher leaves your profile and game files unchanged.
 
 1. Open **Mods** on the Web Client start page, then **Registries**.
 2. Choose **Connect** beside **SWG Source**. This Web Client includes the publisher’s public key. Expand **Publisher details** to compare its fingerprint with a copy you trust.
@@ -40,4 +48,4 @@ A player connection file may point to a public raw GitHub catalog. Other address
 
 If a saved additional catalog is unreadable, use **Repair catalog** to request a fresh copy from the same publisher. For the primary catalog, use **Review repair** to check the effects on saved setups before accepting. **Clear unused copies** removes saved data and release history for inactive publishers. Keep those copies if you expect to restore a missing configuration.
 
-See [Verified files](Verified-files.md) for download checks and [hosting](Hosting.md) for publisher options. Creators can [submit a project or collection](https://github.com/SWG-Source/mods/blob/outpost-registry/docs/Submissions.md) for review.
+See [Verified files](Verified-files.md) for download checks and [hosting](Hosting.md) for publisher options.

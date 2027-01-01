@@ -176,8 +176,7 @@ function home(ctx) {
         <h2>Found a mod on GitHub?</h2>
         <p>Paste a link or a release post. See the exact commit, published files and clues that a server operator needs to help.</p>
         <div class="actions">${link('import','Check a repository')}${link('galaxies','Galaxy projects','lnk')}</div>
-        <a class="lnk" href="https://github.com/SWG-Source/mods/blob/outpost-registry/docs/Submissions.md"
-          target="_blank" rel="noopener noreferrer">Submit a project or collection ${icon('arrow')}</a>
+        <a class="lnk" href="#submit">Submit a project or collection ${icon('arrow')}</a>
       </div>
       <div class="box stack">
         <div class="eyebrow">${icon('book')} Developer resources</div>
@@ -200,15 +199,15 @@ function intake({ link, icon }) {
     <section class="os-intake">
       <div class="stack">
         <h1>Check a repository</h1>
-        <p>Find the source behind a community release. Only the public repository name and any commit you specify go to GitHub.</p>
+        <p>Paste a GitHub release or commit link to check its source. Only the repository and revision details go to GitHub. The rest of your post stays in this tab.</p>
         <form id="os-lookup" class="box stack">
           <label class="field">GitHub link or release post
-            <textarea name="post" rows="5" required maxlength="32768" spellcheck="false" placeholder="Paste a public GitHub link or a post containing one"></textarea>
+            <textarea name="post" rows="5" required maxlength="32768" spellcheck="false" autocomplete="off" aria-describedby="os-pin" placeholder="Paste a public GitHub link or a post containing one"></textarea>
           </label>
           <label class="field">Commit SHA (optional)
-            <input name="revision" type="text" spellcheck="false" autocomplete="off" maxlength="40" placeholder="Use the link’s SHA or the latest commit">
+            <input name="revision" type="text" spellcheck="false" autocomplete="off" maxlength="128" aria-describedby="os-pin" placeholder="Full 40-character commit SHA">
           </label>
-          <small data-pin role="status" class="wrap">A full SHA in a commit, tree or file link takes precedence over the latest commit.</small>
+          <small id="os-pin" data-pin role="status" class="wrap">A release uses its tag. A repository root uses its default branch unless you enter a commit.</small>
           <div class="actions"><button class="btn primary" type="submit">${icon('search')} Check GitHub</button></div>
           <p class="small">No login or installation. JAFFM Outpost reads metadata only.</p>
         </form>
@@ -235,22 +234,31 @@ function summary({ esc }, record, saved = false) {
     if (total > rows.length) return `${rows.length} of ${total} shown · list truncated`;
     return `${rows.length} of ${total ?? rows.length} shown`;
   }
-  const items = record.releaseSample.map(release => `<li><strong>${esc(release.tag)}</strong> ${release.preview ? ' · Prerelease' : ''}
-    ${release.assets.length ? `<small> · ${coverage(release.assets, release.assetCount, 50)} ·
-      <a href="${esc(record.url + '/releases/tag/' + encodeURIComponent(release.tag))}" target="_blank" rel="noopener noreferrer">All attachments</a></small>
+  const source = record.sourceTag ? 'Source tag · ' + record.sourceTag :
+    record.sourceBranch ? 'Source branch · ' + record.sourceBranch : '';
+  const items = record.releaseSample.map(release => `<li><strong><a href="${esc(record.url + '/releases/tag/' + encodeURIComponent(release.tag))}" target="_blank" rel="noopener noreferrer">${esc(release.tag)}</a></strong>${release.preview ? ' · Prerelease' : ''}
+    ${release.assets.length ? `<small> · ${coverage(release.assets, release.assetCount, 50)}</small>
       <ul>${release.assets.map(asset => `<li>${esc(asset.name)} · ${esc(Number(asset.bytes).toLocaleString())} bytes</li>`).join('')}</ul>` : ' · No attached files'}</li>`);
-  return `<article class="box stack">
+  const releaseNote = record.sourceTag
+    ? 'Review attachments separately with the author. The tag alone cannot prove how they were built.'
+    : 'These releases may use other commits. Paste a specific release link to check its tag.';
+  return `<article class="box stack wrap">
     <div class="eyebrow">${saved ? 'Saved reference · Read only' : record.archived ? 'Archived source' : 'Public source'}</div>
-    <h2>${esc(record.repository)}</h2><code>${esc(record.revision)}</code>
+    <h2>${esc(record.repository)}</h2>
+    ${source ? `<strong>${esc(source)}</strong>` : ''}
+    <p>Commit <code>${esc(record.revision)}</code></p>
     <p class="small">Checked <time datetime="${esc(record.observedAt)}">${esc(new Date(record.observedAt).toLocaleString())}</time>.${saved ? ' This snapshot has not been refreshed.' : ''}</p>
     <div class="callout${found ? ' attn' : ''}">${found ?
       'This project appears to include server or native code. Ask your galaxy operator to review it.' :
       'Check the installation instructions and permissions with the author. A file listing alone cannot establish compatibility.'}</div>
     ${record.signals.length ? `<p>Found <code>${esc(record.signals.join(', '))}</code> at the top level.</p>` : ''}
-    ${items.length ? `<h3>Recent releases</h3><ul>${items.join('')}</ul>` : '<p>No public releases were returned.</p>'}
+    ${items.length ? `<h3>${record.sourceTag ? 'Release for this tag' : 'Recent releases across the repository'}</h3>
+      <p class="small">${releaseNote}</p><ul>${items.join('')}</ul>`
+      : record.sourceTag ? '<p>No public release was returned for this tag.</p>' : '<p>No public releases were returned.</p>'}
     <details><summary>Top-level files and folders · ${coverage(record.files, record.fileCount, 200)}</summary>
+      ${record.tree ? `<p>Source tree <code>${esc(record.tree)}</code></p>` : ''}
       <ul>${record.files.map(file => `<li><code>${esc(file)}</code></li>`).join('')}</ul></details>
-    <div class="actions"><a class="btn" href="${esc(path)}" target="_blank" rel="noopener noreferrer">View all files</a>
+    <div class="actions"><a class="btn" href="${esc(path)}" target="_blank" rel="noopener noreferrer">View this source tree</a>
       <a class="lnk" href="${esc(record.url)}/releases" target="_blank" rel="noopener noreferrer">All releases</a>
       ${saved ? '' : '<button class="btn primary" id="os-record">Save reference</button>'}</div>
     <p class="small">The reference contains source details for review. It carries no playable content.</p>
@@ -286,8 +294,10 @@ export function bindStudio(ctx) {
     output.append(guidance);
     const data = new FormData(form);
     try {
-      const { revision } = reviewTarget(data.get('post'), data.get('revision'));
-      pin.textContent = revision ? 'Selected commit · ' + revision : 'The latest commit on the default branch will be checked.';
+      const { revision, tag, ref } = reviewTarget(data.get('post'), data.get('revision'));
+      const target = tag ? 'Tag · ' + tag : ref ? 'Branch or tag · ' + ref : '';
+      pin.textContent = target ? target + (revision ? ' must point to ' + revision : '') :
+        revision ? 'Selected commit · ' + revision : 'The latest commit on the default branch will be checked.';
     } catch (e) {
       pin.textContent = e.message;
     }

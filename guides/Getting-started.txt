@@ -1,24 +1,21 @@
 # Play with mods
 
-JAFFM Outpost is the Web Client’s mod library and workshop. A profile records what you want to play with. A collection gives you a starting set and lets you choose extras. Every choice names a specific release.
+On this GitHub Pages preview, browse [signed downloads](#registry), try the [creator tools](#tools) and save files. The HD comparisons are a screenshot demo. This site cannot install anything, connect to your game or change a profile.
+
+## Choose a download
+
+A project gives you one mod. A [collection](#collections) groups exact releases and lets you choose extras. Open a listing and choose **Download project JSON** or **Download collection JSON**. A collection records your choices. Your Web Client needs the corresponding project releases.
 
 ## Open Mods
 
-Build the Web Client from this checkout and keep your patched SWG installation in a separate folder. You need an account on your galaxy. The [build guide](../../native/README.md) describes the tools and the Windows, Linux and WSL2 setup.
+[Follow the player walkthrough](#start) to build the Web Client and start your own gateway. Keep your patched SWG installation in a separate folder. You need an account on your galaxy to play.
 
-With the required tools installed, run this from the repository root to compile Solo and Multi.
+Open the gateway address in Chrome or Edge. On the start page, choose your patched game folder and wait for **Game files ready**. Open **Mods**.
 
-```sh
-python3 web-client/tools/build_web.py --multi
-```
+- For a project, choose **Registries → Open a file**.
+- For a collection, choose **Collections → Open a collection**.
 
-Use `python` in place of `python3` on Windows. Omit `--multi` for Solo alone. From `web-client/` run `npm run web` for Solo or `npm run web:multi` for Multi. The Windows start shortcuts work too.
-
-Open the gateway address in Chrome or Edge. On the start page, choose your patched game folder and wait for **Game files ready**. Open **Mods**. The usual address is `http://127.0.0.1:8787/outpost/`.
-
-If you opened a public catalog, you can browse, edit files and download a collection there. To play it, open the downloaded file in **Mods** on your own Web Client. Both catalogs need the same releases. The public site has no access to your local profiles or game.
-
-Once Mods opens, choose **Registries** to connect to [SWG Source](Registries.md) or add your galaxy’s publisher. You can also start with the bundled collections. Connecting does not install a file or change a profile.
+Review the file before adding it. For missing releases, [connect to a publisher](Registries.md) in your local Web Client. A profile records the choices you want to play with.
 
 ## Keep track of a listing
 
@@ -35,6 +32,8 @@ Personal HUD changes work with your existing game files. A new ship such as Razo
 - **Hosting at home?** [Build both halves](Galaxy-files.md) from the same inputs. Keep the operator package private and use the matching player files even when playing on the server machine.
 
 ## Try Field Kit
+
+These profile controls are in **Mods** in your own Web Client.
 
 1. Open **Collections** and choose **Field Kit**. Numeric Vitals is included.
 2. Choose **Radar Compass** for a camera heading or **Precision Target** for a more precise ground range. You can use both.
@@ -69,11 +68,11 @@ The included catalog travels with the source. For live updates, configure a trus
 
 If the gateway reports a damaged catalog, open **Updates** and choose **Preview catalog repair**. Check the publisher, catalog version and any affected profiles or launches. Select **Use this verified catalog** to replace the damaged copy or **Cancel repair** to keep it. A verified replacement cannot reconstruct lost catalog history.
 
-On participating catalogs, **Trending** shows which mods, collections and galaxy projects drew attention over the last seven UTC days. Open a listing to rate or endorse it. See [Community rankings](Community.md) for how downloads count and how to change your vote.
+This preview has no live ratings. See [Community feedback](Community.md) to report a problem or learn how other hosts enable ratings.
 
 ## Make or share something
 
-- Use **Tools** to [frame your own painting](Paintings.md), build a HUD, [edit a texture](Textures.md) or assemble a collection.
+- [Submit a mod or collection](Submitting.md) for review. Start in [HUD Studio](#hud), [frame your own painting](Paintings.md) or [build a collection](#compose).
 - Share a setup to pass on exact choices. Recipients need the matching projects. New codes check each project manifest. Legacy codes compare only the project IDs and versions. Review any proposed groups before importing a large setup. A setup does not carry private artwork. A painting project export does contain compressed art. Only distribute work you have permission to share.
 - Open a project, collection or shared setup from the library. Check the author, terms and included changes before saving. Keep backups of original files outside the game folder.
 

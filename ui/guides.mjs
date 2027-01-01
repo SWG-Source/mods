@@ -1,10 +1,11 @@
 // Guide IDs are also the complete list of files the reader may request.
 const guides = [
-  ['Getting-started', 'Getting started', 'Choose your first mods, review your setup and switch back to the original client display.', 'layers', 'collections', 'Browse collections'],
-  ['Registries', 'Mod registries', 'Connect to SWG Source or add a trusted publisher. Review a file before you import it.', 'layers', 'registries', 'Manage registries'],
-  ['Verified-files', 'Verified files', 'Check file origins and resolve download problems.', 'download', 'registries', 'Review files'],
+  ['Getting-started', 'Getting started', 'Choose a mod here, then review and apply it in your own Web Client.', 'layers', 'start', 'Play with mods'],
+  ['Submitting', 'Submit a mod or collection', 'Export your work, check it privately and prepare a pull request for the public registry.', 'pencil', 'submit', 'Check an export'],
+  ['Registries', 'Mod registries', 'Review signed downloads here and connect your Web Client to a publisher.', 'layers', 'registry', 'Browse the registry'],
+  ['Verified-files', 'Verified files', 'Check file origins and resolve download problems.', 'download', 'registry', 'Review files'],
   ['Galaxy-files', 'Galaxy files', 'Check which files a project needs and what your galaxy operator provides.', 'ship', 'galaxies', 'Galaxy requirements'],
-  ['Community', 'Community rankings', 'See how ratings, endorsements and downloads shape Trending.', 'star', 'trending', 'View Trending'],
+  ['Community', 'Community feedback', 'Report a preview issue or learn how ratings work on participating hosts.', 'star', 'start/report', 'Draft a report'],
   ['Paintings', 'In-game paintings', 'Fit your own artwork to a supported frame and package it for a profile.', 'image', 'tools/painting', 'Open Painting Studio'],
   ['Textures', 'Texture editor', 'Crop an image, compare mip levels and export a DDS file.', 'palette', 'tools/texture', 'Open texture editor'],
   ['Previews', 'Model comparisons', 'Compare original and HD meshes and inspect their textures in a private gallery.', 'image', 'tools/tre', 'Open TRE archives'],
@@ -45,13 +46,14 @@ const guides = [
 ].map(([id, title, summary, symbol, tool, button]) => ({ id, title, summary, symbol, tool, button }));
 const lookup = id => guides.find(page => page.id === id);
 const file = page => 'guides/' + page.id + '.txt';
-const routes = new Set([...guides.flatMap(p => [p.tool, 'guides/' + p.id]), 'discover', 'open', 'palette', 'typography', 'interfaces', 'tools', 'updates', 'new', 'library', 'guides', 'feature/razor-crest-pob']);
+const routes = new Set([...guides.flatMap(p => [p.tool, 'guides/' + p.id]), 'discover', 'open', 'palette', 'typography', 'interfaces', 'tools', 'updates', 'new', 'library', 'guides', 'feature/razor-crest-pob', 'collections', 'registries', 'start/operators']);
 const related = new Map([
-  ['Getting-started', ['Registries', 'Galaxy-files', 'Community']],
-  ['Registries', ['Verified-files', 'Galaxy-files', 'Hosting']],
+  ['Getting-started', ['Registries', 'Submitting', 'Galaxy-files']],
+  ['Submitting', ['Registries', 'Interfaces', 'Galaxy-files']],
+  ['Registries', ['Verified-files', 'Submitting', 'Hosting']],
   ['Verified-files', ['Registries', 'Interfaces']],
   ['Galaxy-files', ['Getting-started', 'Community']],
-  ['Community', ['Galaxy-files', 'Hosting']],
+  ['Community', ['Submitting', 'Galaxy-files', 'Hosting']],
   ['Hosting', ['Community', 'Galaxy-files', 'Previews']],
   ['Interfaces', ['Interface-browser', 'Surface', 'Typography']],
   ['Interface-browser', ['Extensions','Client-adapters','Definitions']],
@@ -101,8 +103,8 @@ function directory({ icon, art, esc }, missing) {
       <span class="info"><strong>${first.title}</strong><span>${first.summary}</span></span>
       <span class="row">Read the guide ${icon('arrow')}</span>
     </a>
-    <nav class="guide-groups guide-players" aria-label="Player guides">
-      ${entry('Registries')}${entry('Galaxy-files')}${entry('Community')}
+    <nav class="guide-groups guide-players" aria-label="Player and creator guides">
+      ${entry('Submitting')}${entry('Registries')}${entry('Galaxy-files')}${entry('Community')}
     </nav>
     <div class="guide-groups">${groups.map(([title, ids]) => `
       <section><h2>${title}</h2>${ids.map(entry).join('')}</section>`).join('')}</div>`;
@@ -118,7 +120,7 @@ export function renderGuides(ctx) {
     </nav>
     <div class="guide-reader">
       <aside>
-        ${page.tool === 'registries' && ctx.state.mode !== 'local' ? link('discover', 'Browse mods', 'btn primary') : link(page.tool, page.button, 'btn primary')}
+        ${link(page.tool, page.button, 'btn primary')}
         ${id === 'Interfaces' ? link('interfaces', 'Browse engine interfaces') + link('typography', 'Enlarge HUD text') + link('palette', 'Edit interface colors') : ''}
         <details hidden><summary>On this page</summary><nav aria-label="On this page"></nav></details>
         <a class="lnk" download href="${file(page)}">${icon('download')} Download Markdown</a>

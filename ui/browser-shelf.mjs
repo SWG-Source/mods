@@ -136,13 +136,15 @@ export async function createBrowserShelf(state, onSync) {
   }
   read();
   sync();
-  window.addEventListener('storage', event => {
+  function syncStorage(event) {
     if (temporary || (event.key !== null && event.key !== storageKey)) return;
     read();
     sync();
     onSync();
-  });
+  }
+  window.addEventListener('storage', syncStorage);
   return {
+    dispose: () => window.removeEventListener('storage', syncStorage),
     listings, fresh, changes, successors,
     get temporary() { return temporary; },
     get stale() { return stale(); },

@@ -5,7 +5,11 @@ import { renderCollections, bindCollections } from './ui/collections.mjs';
 import { renderCompose, bindCompose } from './ui/compose.mjs';
 import { renderShare, bindShare } from './ui/share.mjs';
 import { renderUpdates, bindUpdates } from './ui/updates.mjs';
-import { renderRegistries, bindRegistries } from './ui/registries.mjs';
+import { renderRegistries, bindRegistries, registryStatus } from './ui/registries.mjs';
+import { openRegistry } from './registry/live.mjs';
+import { siteState } from './ui/showcase.mjs';
+import { renderStart, bindStart } from './ui/start.mjs';
+import { renderProposal, bindProposal } from './ui/proposal.mjs';
 import { renderLibrary, bindLibrary } from './ui/library.mjs';
 import { createBrowserShelf, refreshShelfButtons } from './ui/browser-shelf.mjs';
 import { renderAccent, bindAccent } from './ui/accent.mjs';
@@ -47,6 +51,13 @@ function save(name, value) {
   const mime = { type: 'application/json' };
   let file = new Blob([JSON.stringify(value, null, 2) + '\n'], mime);
   if (file.size > 2 * 1024 * 1024) file = new Blob([JSON.stringify(value)], mime);
+  const isEditor = ['compose','hud','accent','typography','palette','adapters','tools/painting']
+    .some(route => ctx.route === route || ctx.route.startsWith(route + '/'));
+  if (isEditor && (value?.kind === 'outpost-collection' || Array.isArray(value?.releases))) {
+    // Keep only the most recent complete export in memory for local review.
+    ctx.authorExport = file.size <= 2 * 1024 * 1024 ? new File([file], name, mime) : null;
+    showLastExport();
+  }
   const href = URL.createObjectURL(file);
   const a = document.createElement('a');
   a.href = href;
@@ -55,75 +66,106 @@ function save(name, value) {
   setTimeout(() => URL.revokeObjectURL(href), 30000);
 }
 
+function showLastExport() {
+  const holder = document.querySelector('#last-export');
+  holder.hidden = !ctx.authorExport || !['tools', 'compose', 'hud', 'accent', 'typography', 'palette', 'adapters', 'submit']
+    .includes(ctx.route.split('/')[0]);
+  if (holder.hidden) return;
+  holder.querySelector('strong').textContent = ctx.authorExport.name;
+  holder.querySelector('button').onclick = () => {
+    ctx.authorExport = null;
+    holder.hidden = true;
+    holder.querySelector('strong').textContent = '';
+    notify('Cleared the last export from this tab. Your saved file is unchanged.');
+  };
+}
+
 function go(path) {
   if (location.hash === '#' + path) return navigate();
   location.hash = path;
 }
 
-// The catalog and UI are from the same verified build. No gateway is contacted.
-const publishedCatalog = {"mode":"catalog","community":false,"catalog":{"client":{"notes":"The Web Client runs in your browser through a local gateway and uses your own game files.","version":"0.7.0-preview.1"},"collections":[{"art":"dusk","by":"Outpost contributors","description":"Track health and action by the numbers on the ground. Add more precise target distances, a compass beside the radar, or both.","id":"pilots-field-kit","revisions":[{"notes":"Numeric Vitals is included. Choose Precision Target and Radar Compass independently.","optional":[{"project":"precision-target","version":"1.0.0"},{"project":"radar-compass","version":"1.0.0"}],"publishedAt":"2026-12-30T12:03:19.000Z","required":[{"project":"numeric-vitals","version":"1.0.0"}],"revision":1}],"title":"Field Kit"},{"art":"canopy","by":"Outpost contributors","description":"Find your bearings on the ground with a compass beside the radar. Add Precision Target to judge the last few meters as you approach.","id":"pathfinder","revisions":[{"notes":"Radar Compass follows the camera. The optional target display adds close-range detail and a percentage for visible target health.","optional":[{"project":"precision-target","version":"1.0.0"}],"publishedAt":"2026-12-30T12:03:19.000Z","required":[{"project":"radar-compass","version":"1.0.0"}],"revision":1}],"title":"Pathfinder"}],"features":[{"art":"dock","by":"Old Flurry Development Team","delivery":{"bytes":503092357,"client":"https://github.com/edgewoodnm/SWG-Old-Flurry-Assets/releases/tag/v1.0.87","galaxy":"Old Flurry Live","kit":"d0996909896ddf5542f1d34ff33abd7d4c024f27","launcher":"https://swgoldflurry.com/getting-started#download-launcher","sha256":"6084c72053cd64f6f7b59aaade3796ef4c593e3880a006eba271e5afb7dac1ed","version":"1.0.87"},"description":"A source project for a single-pilot ship with a walkable interior. The Old Flurry Noncommercial Fan Art License 1.0 prohibits direct and indirect monetization. Keep the original notice, credit and terms when redistributing covered work, and identify any changes. Third-party rights remain separate.","id":"razor-crest-pob","requirement":"Use the official Old Flurry launcher to install the client files for Old Flurry Live. If you host a galaxy at home, install the server kit and provide matching client files with support for pilot-only boarding. Check with your galaxy operator to see whether the ship is available.","source":"https://github.com/edgewoodnm/razor-crest-pob","title":"Razor Crest POB"}],"projects":[{"art":"copper","by":"Outpost contributors","description":"Check your health and action on the ground HUD. Each readout shows the current value, maximum and percentage remaining.","id":"numeric-vitals","license":"You may use, modify and share this original HUD manifest with credit to Outpost contributors. This permission covers only the manifest.","releases":[{"manifest":{"capability":"web.hud/1","features":["vitals"],"id":"numeric-vitals","requires":{},"version":"1.0.0"},"notes":"Shows your own health and action so you can check both at a glance.","publishedAt":"2026-12-30T12:03:19.000Z"}],"title":"Numeric Vitals"},{"art":"ice","by":"Outpost contributors","description":"See the distance to your active ground target in tenths of a meter at close range. Check its remaining health as a percentage when visible.","id":"precision-target","license":"You may use, modify and share this original HUD manifest with credit to Outpost contributors. This permission covers only the manifest.","releases":[{"manifest":{"capability":"web.hud/1","features":["precision-target"],"id":"precision-target","requires":{},"version":"1.0.0"},"notes":"Uses the health information already visible for the selected target.","publishedAt":"2026-12-30T12:03:19.000Z"}],"title":"Precision Target"},{"art":"amber","by":"Outpost contributors","description":"See which way the camera points on the ground. The compass direction and bearing in degrees sit beside the radar range.","id":"radar-compass","license":"You may use, modify and share this original HUD manifest with credit to Outpost contributors. This permission covers only the manifest.","releases":[{"manifest":{"capability":"web.hud/1","features":["radar-compass"],"id":"radar-compass","requires":{},"version":"1.0.0"},"notes":"The bearing follows the camera as you turn the view.","publishedAt":"2026-12-30T12:03:19.000Z"}],"title":"Radar Compass"}],"publishedAt":"2026-12-31T07:16:05.537Z","schema":1,"sequence":2},"profiles":[],"selected":"","localIds":[],"localCollectionIds":[],"saved":[],"following":[],"seen":{"projects":[],"collections":[]},"clientVersion":"0.7.0-preview.1","feed":{"configured":true,"status":"current","checkedAt":null},"boot":{"active":null,"pending":null,"previous":null,"mode":"none","available":false,"reason":"Open JAFFM Outpost in the local Web Client to apply a profile."},"updates":{"client":null,"mods":[],"collections":[],"newMods":["numeric-vitals","precision-target","radar-compass"],"newCollections":["pilots-field-kit","pathfinder"]}};
-async function exchange(change) {
-  if (change) throw new Error('Open Mods in your local Web Client to change a profile.');
-  const state = structuredClone(publishedCatalog);
-  // An informational comparison, never an installable release or a change to the signed feed.
-  state.catalog = {...state.catalog, previews:[{"id":"hd-remaster","title":"Akilleez HD Remaster","by":"Akilleez","art":"dusk","description":"See the work in progress in these paired screenshots. This demonstration is separate from the signed registry. No remaster files are available for installation.","approximateGB":80,"format":"tre"}]};
-  state.localShip = {"id":"razor-crest-pob","kit":"d0996909896ddf5542f1d34ff33abd7d4c024f27","props":false,"models":{"near":"ship-near.json","far":"ship-far.json","cabin":"ship-cabin.json"},"materials":[{"name":"collar","map":"ship-0.dds","texture":"collar.dds","emission":[0,0,0],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false},{"name":"console","map":"ship-1.dds","texture":"console.dds","emission":[0,0,0],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false},{"name":"hull","map":"ship-2.dds","texture":"hull.dds","emission":[0,0,0],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false},{"name":"interior","map":"ship-3.dds","texture":"interior.dds","emission":[0,0,0],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false},{"name":"light_amber","map":"ship-1.dds","texture":"console.dds","emission":[0.5154901742935181,0.34078431129455566,0.0927450954914093],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false},{"name":"light_amber_signals","map":"ship-3.dds","texture":"interior.dds","emission":[0.699999988079071,0.2800000011920929,0.05000000074505806],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false},{"name":"light_green","map":"ship-1.dds","texture":"console.dds","emission":[0.2652941048145294,0.4270588159561157,0.20058824121952057],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false},{"name":"light_red","map":"ship-1.dds","texture":"console.dds","emission":[0.43568626046180725,0.13372549414634705,0.09058823436498642],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false},{"name":"light_warm_white","map":"ship-1.dds","texture":"console.dds","emission":[0.5349019765853882,0.476666659116745,0.3601960837841034],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false},{"name":"light_warm_work_lights","map":"ship-3.dds","texture":"interior.dds","emission":[0.7200000286102295,0.46000000834465027,0.20000000298023224],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false},{"name":"recess","map":"ship-4.dds","texture":"recess.dds","emission":[0,0,0],"specular":[0.5299199819564819,0.5299199819564819,0.5299199819564819],"power":30,"additive":false}],"floor":[[2.25,0,-6,0,0,-6,0,0,-2.4000000953674316],[2.25,0,-6,0,0,-2.4000000953674316,2.25,0,-2.4000000953674316],[0,0,-6,-2.25,0,-6,-2.25,0,-2.4000000953674316],[0,0,-6,-2.25,0,-2.4000000953674316,0,0,-2.4000000953674316],[2.25,0,-2.4000000953674316,0,0,-2.4000000953674316,0,0.800000011920929,1.940000057220459],[2.25,0,-2.4000000953674316,0,0.800000011920929,1.940000057220459,2.25,0.800000011920929,1.940000057220459],[0,0,-2.4000000953674316,-2.25,0,-2.4000000953674316,-2.25,0,1.940000057220459],[0,0,-2.4000000953674316,-2.25,0,1.940000057220459,0,0,1.940000057220459],[2.25,0.800000011920929,1.940000057220459,0,0.800000011920929,1.940000057220459,-1.100000023841858,0.800000011920929,6],[2.25,0.800000011920929,1.940000057220459,-1.100000023841858,0.800000011920929,6,2.25,0.800000011920929,6],[0,0.800000011920929,1.940000057220459,-2.25,0.800000011920929,1.940000057220459,-2.25,0.800000011920929,6],[0,0.800000011920929,1.940000057220459,-2.25,0.800000011920929,6,-1.100000023841858,0.800000011920929,6]],"boxes":[[2.059999942779541,-0.20000000298023224,-6.130000114440918,2.4200000762939453,3.2300000190734863,6.099999904632568],[-2.4200000762939453,-0.20000000298023224,-6.130000114440918,-2.059999942779541,3.2300000190734863,6.099999904632568],[-2.119999885559082,-0.20000000298023224,-6.139999866485596,2.119999885559082,3.4000000953674316,-5.809999942779541],[-2.240000009536743,-0.05000000074505806,-5,-1.7000000476837158,1.7300000190734863,-4.099999904632568],[-0.07000000029802322,-0.029999999329447746,-2.299999952316284,0.07000000029802322,1.6799999475479126,1.9800000190734863],[-2.2200000286102295,-0.029999999329447746,1.9199999570846558,0.019999999552965164,1.7000000476837158,2.0299999713897705],[-2.2200000286102295,0.7699999809265137,4.550000190734863,2.2200000286102295,2.0999999046325684,6.119999885559082],[0.7900000214576721,0.7799999713897705,3.9200000762939453,1.809999942779541,1.7599999904632568,4.639999866485596],[-1.809999942779541,0.7799999713897705,3.9200000762939453,-0.7900000214576721,1.7599999904632568,4.639999866485596]],"lights":[{"kind":"ambient","diffuse":[0.375,0.39500001072883606,0.41999998688697815],"specular":[0,0,0]},{"kind":"parallel","diffuse":[0.4449999928474426,0.42500001192092896,0.4050000011920929],"specular":[0,0,0],"direction":[0.7780289649963379,0.31286394596099854,-0.5447817444801331]},{"kind":"parallel","diffuse":[0.5199999809265137,0.5649999976158142,0.6050000190734863],"specular":[0,0,0],"direction":[-0.7428483963012695,-0.572875440120697,-0.34639590978622437]},{"kind":"parallel","diffuse":[0.5149999856948853,0.5,0.47999998927116394],"specular":[0.2750000059604645,0.25999999046325684,0.24500000476837158],"direction":[0.058647520840168,0.7397290468215942,0.6703442335128784]},{"kind":"point","diffuse":[0.3199999928474426,0.2800000011920929,0.23999999463558197],"specular":[0,0,0],"position":[0,3.1700000762939453,-3.700000047683716],"attenuation":[1,0.3499999940395355,0.20000000298023224]},{"kind":"point","diffuse":[0.3199999928474426,0.2800000011920929,0.23999999463558197],"specular":[0,0,0],"position":[0,3.1700000762939453,0.4000000059604645],"attenuation":[1,0.3499999940395355,0.20000000298023224]},{"kind":"point","diffuse":[0.3199999928474426,0.2800000011920929,0.23999999463558197],"specular":[0.17000000178813934,0.15000000596046448,0.12999999523162842],"position":[0,3.1700000762939453,3.299999952316284],"attenuation":[1,0.3499999940395355,0.20000000298023224]}],"posters":{"hull":"ship-hull.webp","cabin":"ship-cabin.webp"}};
-  state.localPreviews = [{"id":"hd-remaster","subjects":[{"id":"nose","title":"Aft panel · Yavin IV","kind":"scene","original":"nose-original.jpg","hd":"nose-remaster.jpg","poster":"nose-remaster.jpg","frame":[2,93,1390,732],"note":"The HD version reinterprets the round marking and sharpens the panel edges. The original has reduced effects. HD uses all 31 archives. The two characters stood together in first person. Moving objects and perspective can differ.","hdOffsetY":48},{"id":"tracks","title":"Sandcrawler · Tatooine","kind":"scene","original":"tracks-original.jpg","hd":"tracks-remaster.jpg","poster":"tracks-remaster.jpg","frame":[2,93,1390,776],"note":"Look at the tread links and access panels. The original has reduced effects. HD uses all 31 archives. The two characters stood together in first person. Moving objects and perspective can differ.","hdOffsetY":4},{"id":"stone-watch","title":"Sacred ground · Naboo","kind":"scene","original":"stone-watch-original.jpg","hd":"stone-watch-remaster.jpg","poster":"stone-watch-remaster.jpg","frame":[2,93,1390,777],"note":"The stone blocks and swamp floor are visible through the foliage. The original has reduced effects. HD uses all 31 archives. The two characters stood together in first person. Moving objects and perspective can differ.","hdOffsetY":3},{"id":"plaza","title":"Fountain · Theed","kind":"scene","original":"plaza-original.jpg","hd":"plaza-remaster.jpg","poster":"plaza-remaster.jpg","frame":[2,93,1390,765],"note":"The water spray comes from enabling effects. Compare the stonework along the rim. The original has reduced effects. HD uses all 31 archives. The two characters stood together in first person. Moving objects and perspective can differ.","hdOffsetY":15},{"id":"starfighter","title":"Starfighter · Yavin IV","kind":"scene","original":"starfighter-original.jpg","hd":"starfighter-remaster.jpg","poster":"starfighter-remaster.jpg","frame":[2,93,1390,768],"note":"Look at the engine rims and the panels between them. The original has reduced effects. HD uses all 31 archives. The two characters stood together in first person. Moving objects and perspective can differ.","hdOffsetY":12}]}];
-  return state;
-}
-
-class UnconfirmedChange extends Error {}
-let changes = Promise.resolve();
-let writeGeneration = 0, needsRefresh = false;
-function queue(operation) {
-  const next = changes.then(operation);
-  changes = next.catch(() => {});
-  return next;
-}
-
-async function readLibrary() {
-  ctx.state = await exchange();
-  needsRefresh = false;
-  navigation();
+// Public Pages never connects to a local game gateway. The signed registry
+// and the screenshots in the public demonstration have separate lifecycles.
+const mutate = () => Promise.reject(new Error('Open Mods in the local Web Client to change a profile.'));
+const refresh = async () => {
+  await checkRegistry(true);
   return ctx.state;
+};
+
+let publisherSession, requestInFlight, adopting, lastCheck = 0;
+
+function paintRegistryStatus() {
+  const state = ctx.registry;
+  if (!state) return;
+  for (const node of root.querySelectorAll('[data-release-status]')) node.innerHTML = registryStatus(ctx);
+  for (const button of root.querySelectorAll('[data-update-check]')) {
+    button.disabled = state.checking || !state.canRefresh;
+    button.setAttribute('aria-busy',String(state.checking));
+  }
+  for (const node of document.querySelectorAll('[data-registry-indicator]')) {
+    node.dataset.state = state.checking ? 'checking' : state.warning ? 'saved' : state.source;
+    node.title = state.warning || (state.checking ? 'Checking for updates' :
+      state.source === 'live' ? 'Verified with GitHub' : 'Showing an earlier verified copy');
+  }
 }
 
-function refresh() {
-  return queue(readLibrary);
+function adoptRelease() {
+  if (adopting) return adopting;
+  const {release} = publisherSession;
+  const state = siteState(release.catalog);
+  adopting = createBrowserShelf(state, refreshLibrary).then(shelf => {
+    ctx.shelf?.dispose();
+    ctx.shelf = shelf;
+    ctx.state = state;
+    ctx.publishedCatalog = release.catalog;
+    ctx.publishedFiles = release.index.files;
+    ctx.registry = {...publisherSession};
+    document.querySelector('#release-notice').hidden = true;
+  }).finally(() => { adopting = null; });
+  return adopting;
 }
 
-function mutate(action, payload = {}) {
-  if (ctx.state.mode !== 'local') return Promise.reject(new Error('Open Mods on your local Web Client first.'));
-  if (needsRefresh) return Promise.reject(new Error('Change unconfirmed. Refresh the library before making another change.'));
-  const generation = writeGeneration;
-  const profile = ['profile', 'stage'].includes(action) && payload.profile;
-  const submission = profile ? { ...payload, profile: structuredClone(profile) } : payload;
-  return queue(async () => {
-    if (generation !== writeGeneration) throw new Error('Skipped a queued change. Check your library before trying again.');
-    let detail = '';
+async function checkRegistry(manual = false) {
+  if (requestInFlight) return requestInFlight;
+  if (!publisherSession.canRefresh) return;
+  lastCheck = Date.now();
+  ctx.registry.checking = true;
+  paintRegistryStatus();
+  requestInFlight = (async () => {
     try {
-      ctx.state = await exchange({ action, payload: submission });
-      // A user can leave review and edit a newer draft before this save returns.
-      if (profile && ctx.draft === profile && JSON.stringify(profile) === JSON.stringify(submission.profile)) ctx.draft = null;
-      navigation();
-      return ctx.state;
-    } catch (error) {
-      if (!(error instanceof UnconfirmedChange)) throw error;
-      if (error.message) detail = error.message + ' ';
-      needsRefresh = true;
-    }
-    // A lost response can follow a successful write. Never replay it or any
-    // changes queued against the old revision, especially bookmark toggles.
-    writeGeneration++;
-    try {
-      await readLibrary();
+      await publisherSession.refresh();
+      const incoming = publisherSession.release.catalog.sequence !== ctx.publishedCatalog.sequence;
+      if (!incoming) {
+        // Keep references bound to the open release while a file is under review.
+        Object.assign(ctx.registry, { source:publisherSession.source,
+          checkedAt:publisherSession.checkedAt, warning:publisherSession.warning });
+        if (manual) notify(publisherSession.warning || 'You have the latest verified catalog.');
+        return;
+      }
+      // Do not tear down a form, an editor, or a gallery in the middle of a visit.
+      // A normal navigation will pick up the newer release.
+      const quiet = ['discover','new','updates','registry','registries'].includes(ctx.route.split('/')[0]);
+      if (!quiet || root.querySelector('input:focus,textarea:focus,[data-file-index] [disabled]')) {
+        document.querySelector('#release-notice').hidden = false;
+        return;
+      }
+      const previous = request;
+      await adoptRelease();
+      if (previous === request) {
+        navigation();
+        render();
+        notify('New listings are available in catalog ' + ctx.publishedCatalog.sequence + '.');
+      }
     } catch {
-      navigation();
-      throw new Error(detail + 'Change unconfirmed. Reconnect and refresh the library to check what was saved.');
+      ctx.registry.warning = 'The update did not finish. Your current catalog is still available.';
+    } finally {
+      requestInFlight = null;
+      ctx.registry.checking = false;
+      paintRegistryStatus();
     }
-    refreshLibrary();
-    throw new Error(detail + 'Change unconfirmed. The library was refreshed. Check what was saved before trying again.');
-  });
+  })();
+  return requestInFlight;
 }
 
 function review(profile) {
@@ -135,18 +177,20 @@ function review(profile) {
 
 const ctx = {
   root, esc, art, icon, link, go, save, notify, mutate, refresh, render, review, redrawListings,
-  state: null, query: '', route: '', draft: null, card: (kind, entry) => card(ctx, kind, entry),
+  hasPendingRelease: () => publisherSession.release.catalog.sequence !== ctx.publishedCatalog.sequence,
+  registry: null, checkRegistry, state: null, query: '', route: '', draft: null, card: (kind, entry) => card(ctx, kind, entry),
 };
 
 const groups = [
-  ['discover', ['discover', 'project', 'preview', 'feature', 'new', 'trending']],
+  ['discover', ['discover', 'project', 'preview', 'feature', 'new', 'trending', 'registry', 'registries', 'start']],
   ['collections', ['collections', 'collection', 'open']],
-  ['library', ['library', 'share', 'review', 'updates', 'registries']],
+  ['library', ['library', 'share', 'review', 'updates']],
   ['galaxies', ['galaxies']],
-  ['tools', ['tools', 'studio', 'compose', 'palette', 'accent', 'import', 'guides', 'hud', 'interfaces', 'typography', 'adapters', 'definitions', 'release', 'extensions', 'decorations']],
+  ['tools', ['tools', 'submit', 'studio', 'compose', 'palette', 'accent', 'import', 'guides', 'hud', 'interfaces', 'typography', 'adapters', 'definitions', 'release', 'extensions', 'decorations']],
 ];
 
 function navigation() {
+  showLastExport();
   const first = ctx.route.split('/')[0];
   const active = groups.find(([, keys]) => keys.includes(first))?.[0];
   document.querySelectorAll('.nav a').forEach(a => {
@@ -155,57 +199,32 @@ function navigation() {
     else a.removeAttribute('aria-current');
     a.classList.toggle('active', here);
   });
-  const { mode, boot, updates } = ctx.state;
+  const { updates } = ctx.state;
   const count = n => n ? `<span class="count">${n}</span>` : '';
-  const pending = boot.changed ? '<a href="#library" class="return">Next launch</a>' : '';
   const total = updates.mods.length + updates.collections.length + Number(!!updates.client) +
     (ctx.shelf?.changes.size ?? 0);
-  const mine = mode === 'local';
-  const fresh = mine ? updates.newMods.length + updates.newCollections.length : ctx.shelf?.fresh.size ?? 0;
+  const fresh = ctx.shelf?.fresh.size ?? 0;
   const shortcuts = document.querySelector('.headerRight');
-  shortcuts.hidden = !mine && !ctx.shelf;
+  shortcuts.hidden = !ctx.shelf;
   const saved = shortcuts.querySelector('a[href="#library/saved"]');
   if (saved) {
-    saved.title = (mine ? 'Saved in your library · ' : 'Saved in this browser · ') + ctx.state.saved.length;
+    saved.title = 'Saved in this browser · ' + ctx.state.saved.length;
     saved.setAttribute('aria-label', saved.title);
     saved.classList.toggle('has-saved', !!ctx.state.saved.length);
   }
-  bar.innerHTML = (mine ?
-    `<a class="return" href="/">${icon('back')} Web Client</a><span class="sep"></span>
-      <span class="mode">${boot.mode === 'multi' ? 'Web Multi' : boot.mode === 'solo' ? 'Web Solo' : 'Library'}</span>${pending}
-      ${ctx.draft && first !== 'review' ? `<a class="return" href="#review">Resume draft</a>
-        <button class="smallbtn soft" type="button" data-discard-draft>Discard draft</button>` : ''}
-      ${needsRefresh ? '<button type="button" class="smallbtn" data-reconcile>Refresh library</button>' : ''}` :
-    `<a class="eyebrow" href="registry/index.html" title="Review publisher, requirements and files">${icon('globe')} SWG Source · Registry 2</a>`) +
+  bar.innerHTML = `<a class="eyebrow" href="#registry" data-registry-indicator>
+      ${icon('globe')} SWG Source · Registry ${ctx.publishedCatalog.sequence}</a>` +
     `<nav class="right" aria-label="Activity">
       ${ctx.state.community || ctx.state.communityURL ? `<a href="#trending">${icon('star')} Trending</a>` : ''}
-      <a href="#new">${icon('spark')} New mods ${count(fresh)}</a>
+      <a href="#new">${icon('spark')} New ${count(fresh)}</a>
       <a href="#updates">${icon('refresh')} Updates ${count(total)}</a>
-      ${mine && ctx.state.registries?.length ? `<a href="#registries">${icon('layers')} Registries</a>` : ''}
+      <a href="#start">${icon('monitor')} Get started</a>
       <a class="mode" href="#guides">${icon('book')} Guides</a>
     </nav>`;
   for (const a of bar.querySelectorAll('a[href^="#"]'))
     if (a.hash === '#' + first) a.setAttribute('aria-current', 'page');
+  paintRegistryStatus();
 }
-
-bar.addEventListener('click', async event => {
-  if (event.target.closest('[data-discard-draft]') && window.confirm('Discard this unsaved setup draft?')) {
-    ctx.draft = null;
-    navigation();
-    notify('Draft discarded.');
-  }
-  const button = event.target.closest('[data-reconcile]');
-  if (!button) return;
-  button.disabled = true;
-  try {
-    await refresh();
-    refreshLibrary();
-    notify('Library refreshed. Check what was saved before trying again.');
-  } catch (error) {
-    button.disabled = false;
-    notify(error.message);
-  }
-});
 
 const views = new Map();
 function group(paths, draw, bind) {
@@ -218,7 +237,9 @@ group('share open', renderShare, bindShare);
 group('compose', renderCompose, bindCompose);
 group('library review', renderLibrary, bindLibrary);
 group('new updates', renderUpdates, bindUpdates);
-group('registries', renderRegistries, bindRegistries);
+group('registry registries', renderRegistries, bindRegistries);
+group('start', renderStart, bindStart);
+group('submit', renderProposal, bindProposal);
 group('tools studio import', renderStudio, bindStudio);
 group('hud', renderHud, bindHud);
 group('interfaces', renderInterfaces, bindInterfaces);
@@ -351,8 +372,14 @@ async function navigate(event) {
     route = !ctx.state.saved.length && ctx.state.following.length ? 'library/following' : 'library/saved';
     history.replaceState(history.state, '', '#' + route + (query ? '?' + query : ''));
   }
+  if (ctx.route !== route) {
+    clearTimeout(timer);
+    message.textContent = '';
+  }
   const [key, part] = route.split('/');
   try {
+    if (publisherSession.release.catalog.sequence !== ctx.publishedCatalog.sequence) await adoptRelease();
+    if (epoch !== request) return;
     const next = key === 'tools' && part ? await toolPage(part) : views.get(key);
     if (epoch !== request) return;
     ctx.route = route;
@@ -482,45 +509,27 @@ function changeBrowserShelf(button) {
   notify(notice);
 }
 
-const pendingShelf = new Set();
-root.addEventListener('click', async e => {
+root.addEventListener('click', e => {
   if (e.target.closest('[data-refresh-shelf]')) return location.reload();
   const button = e.target.closest('button[data-follow],button[data-bookmark],button[data-acknowledge],button[data-browser-seen],button[data-transfer]');
-  if (!button || button.disabled) return;
-  if (ctx.shelf) {
-    try { changeBrowserShelf(button); } catch (error) { notify(error.message); }
-    return;
-  }
-  // The local gateway toggles a flag. Lock duplicate hero and card controls
-  // together and guard against a redraw while that toggle is in flight.
-  const follow = !!button.dataset.follow;
-  const action = follow ? 'follow' : 'bookmark';
-  const key = button.dataset[action];
-  const pending = action + '/' + key;
-  if (!key || pendingShelf.has(pending)) return;
-  pendingShelf.add(pending);
-  const controls = shelfControls(action, key);
-  for (const item of controls) item.setAttribute('aria-disabled', 'true');
-  try {
-    await mutate(action, { key });
-    refreshLibrary(action);
-    const on = ctx.state[follow ? 'following' : 'saved'].includes(key);
-    notify(follow ? on ? 'Following in this library' : 'No longer following' : on ? 'Saved in your library' : 'Removed from saved');
-  } catch (error) {
-    notify(error.message);
-  } finally {
-    pendingShelf.delete(pending);
-    for (const item of controls) item.removeAttribute('aria-disabled');
-  }
+  if (!button || button.disabled || !ctx.shelf) return;
+  try { changeBrowserShelf(button); } catch (error) { notify(error.message); }
 });
 
 try {
-  ctx.state = await exchange();
-  if (ctx.state.mode === 'catalog') ctx.shelf = await createBrowserShelf(ctx.state, refreshLibrary);
+  publisherSession = await openRegistry();
+  await adoptRelease();
   bindCommunity(ctx);
   // Only the listing signals and rankings depend on this optional request.
   void initCommunity(ctx);
   window.addEventListener('hashchange', navigate);
-  window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+  // Check again on a return visit without reloading an open creator draft.
+  const onReturn = () => {
+    if (document.visibilityState === 'visible' && Date.now() - lastCheck >= 15 * 60 * 1000)
+      void checkRegistry();
+  };
+  document.addEventListener('visibilitychange', onReturn);
+  window.addEventListener('pageshow', event => { if (event.persisted) onReturn(); });
   await navigate();
+  void checkRegistry();
 } catch (e) { report(e, true); }

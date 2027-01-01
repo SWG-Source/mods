@@ -1,3 +1,4 @@
+import { registryStatus, bindRegistryCheck } from './registries.mjs';
 import { resolveProfile } from '../resolve.mjs';
 import { adapterFor, describeSetting } from '../adapters/index.mjs';
 import { emptySelection, selectedMembers, sharedUpdates, updatedProfile } from '../updates.mjs';
@@ -300,7 +301,7 @@ export function renderUpdates(ctx) {
       </div>
     </div>
     <p>${description}</p>
-    ${feedStatus(ctx)}
+    ${hosted ? `<div data-release-status role="status">${registryStatus(ctx)}</div>` : feedStatus(ctx)}
     ${ctx.state.catalogWarning ? `<p class="callout attn full">${ctx.esc(ctx.state.catalogWarning)} <a href="#library/imports">Review local imports</a></p>` : ''}
     ${browserNotice(ctx)}
     <div class="callout error wrap" role="alert" data-update-error hidden></div>
@@ -379,8 +380,7 @@ export function bindUpdates(ctx) {
   if (checkOnOpen) history.replaceState(history.state, '', '#updates');
   if (ctx.state.mode === 'catalog') {
     bindShipPosters(ctx);
-    // The read-only host supplies its current catalog on every page load.
-    check.addEventListener('click', () => window.location.reload());
+    bindRegistryCheck(ctx);
     return;
   }
   const seen = root.querySelector('[data-update-seen]');

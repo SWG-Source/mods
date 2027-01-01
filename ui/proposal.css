@@ -1,0 +1,209 @@
+/* Community submissions inherit the same type and controls as Creator tools. */
+.proposal {
+  --proposal-pad: clamp(18px, 2.5vw, 32px);
+  max-width: 1180px;
+  padding-bottom: 20px;
+}
+.proposal [hidden], .proposal-progress:empty, .proposal-result:empty, .proposal-download-status:empty {display:none}
+.proposal .lead {margin:clamp(20px,3vw,40px) 0 clamp(22px,3vw,34px)}
+.proposal .lead p {max-width:66ch}
+.proposal-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.8fr) minmax(260px,1fr);
+  align-items:start;
+  gap:clamp(28px,5vw,74px);
+}
+.proposal-work, .proposal-form, .proposal-inputs, .proposal-report, .proposal-next {display:grid;min-width:0}
+.proposal-work {gap:20px}
+.proposal-form, .proposal-report {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  gap:21px;
+  padding:var(--proposal-pad);
+}
+.proposal-form {border-top-color:var(--gold-line);background:linear-gradient(125deg,#f5cb8508,transparent 66%),var(--surface)}
+.proposal-heading, .proposal-actions, .proposal-guide, .proposal-source {display:flex;align-items:center}
+.proposal-heading, .proposal-actions {flex-wrap:wrap;gap:12px}
+.proposal-heading {justify-content:space-between}
+.proposal-heading h2, .proposal-help h2, .proposal-report h2 {font-size:clamp(25px,2.4vw,33px)}
+.proposal-heading .eyebrow {font-size:11px}
+.proposal-source {
+  justify-self:start;
+  background:var(--well);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:4px;
+  gap:3px;
+}
+.proposal-source button {
+  padding:8px 14px;
+  font-size:14px;
+  line-height:1.4;
+  border-radius:5px;
+  color:var(--muted);
+  border:1px solid transparent;
+  min-height:40px;
+}
+.proposal-source button:hover {color:var(--ink)}
+.proposal-source button[aria-pressed=true] {
+  border-color:var(--gold-line);
+  background:var(--gold-wash);
+  color:var(--gold-light);
+}
+.proposal-inputs {margin:0;padding:0;border:0;gap:7px}
+.proposal-inputs label.field, .proposal-ref, .proposal-result {min-width:0}
+.proposal-inputs .field :is(input, select) {font-weight:400;width:100%;min-height:46px}
+.proposal-inputs .field input {font:14px/1.45 var(--mono);padding-inline:14px}
+.proposal-inputs small + :is(.field, .proposal-ref) {margin-top:11px}
+.proposal-ref {display:grid;gap:14px;grid-template-columns:minmax(0, 4fr) minmax(0, 7fr)}
+.proposal-actions {row-gap:10px}
+.proposal-actions .btn {min-height:44px}
+.proposal-form .btn.primary {min-width:154px}
+.proposal-progress, .proposal-next .proposal-download-status {color:var(--gold);font-size:14px}
+.proposal-form[aria-busy=true] .proposal-progress::before {
+  content:"";
+  display:inline-block;
+  vertical-align:-2px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  border:2px solid var(--gold-line);
+  border-top-color:var(--gold-light);
+  margin-right:10px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .proposal-form[aria-busy=true] .proposal-progress::before {animation:proposal-turn .8s linear infinite}
+}
+@keyframes proposal-turn {to {transform:rotate(360deg)}}
+.proposal-help {padding-block:12px;overflow-wrap:anywhere;min-width:0}
+.proposal-help ol {list-style:none;counter-reset:proposal;margin:24px 0;padding:0}
+.proposal-help li {position:relative;padding-left:43px;counter-increment:proposal}
+.proposal-help li + li {margin-top:22px}
+.proposal-help li::before {
+  content:counter(proposal, decimal-leading-zero);
+  position:absolute;
+  top:.1em;
+  left:0;
+  color:var(--gold);
+  font:600 14px/1.55 var(--mono);
+}
+.proposal-help li:not(:last-child)::after {
+  content:"";
+  position:absolute;
+  width:1px;
+  inset:30px auto -13px 8px;
+  background:var(--line);
+}
+.proposal-help strong {font-size:16px}
+.proposal-help p, .proposal-next p, .proposal-details p {font-size:14px;line-height:1.65}
+.proposal-help p {margin-top:5px}
+.proposal-help p strong {font-size:inherit;color:var(--copy)}
+.proposal-guide {gap:9px;padding-top:19px;border-top:1px solid var(--line);font-size:14px;text-decoration:none}
+.proposal-guide:hover {color:var(--gold-light);text-decoration:underline}
+.proposal-guide .i:last-child {width:16px}
+.proposal-result {scroll-margin:20px;outline:none;overflow-wrap:anywhere}
+.proposal-verdict {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:12px;
+  color:var(--success);
+}
+.proposal-verdict .i {width:21px;height:21px}
+.proposal-verdict h3 {font-size:17px;line-height:1.32}
+.proposal-verdict p {margin-top:4px;color:var(--copy);font-size:14px}
+.proposal-verdict.is-different {color:var(--gold)}
+.proposal-verdict.is-error {
+  padding:20px;
+  border-radius:10px;
+  background:#291913;
+  border:1px solid #805048;
+  color:var(--red);
+}
+.proposal-verdict a {display:inline-flex;align-items:center;gap:8px;margin-top:10px}
+.proposal-identity {
+  border-top:1px solid var(--line);
+  padding-top:23px;
+  display:grid;
+  grid-template-columns:86px minmax(0,1fr);
+  gap:18px;
+  align-items:center;
+}
+.proposal-identity img {background:var(--well);border-radius:7px;width:100%;height:auto;aspect-ratio:1}
+.proposal-identity h2 {margin:5px 0}
+.proposal-identity p strong {color:var(--copy)}
+.proposal-meta {
+  display:grid;
+  grid-template-columns:minmax(105px, 1fr) minmax(0,4fr);
+  gap:13px 19px;
+  font-size:14px;
+  color:var(--copy);
+  margin:0;
+}
+.proposal-meta dt {color:var(--muted)}
+.proposal-meta dd {margin:0;white-space:pre-wrap}
+.proposal-meta dd small {display:block;margin-top:3px}
+.proposal-report :is(dd,h2,p,code) {overflow-wrap:anywhere}
+.proposal-details summary {color:var(--gold);width:fit-content}
+.proposal-details summary:hover {color:var(--gold-light)}
+.proposal-details .proposal-meta {margin:18px 0}
+.proposal-details pre {
+  padding:16px;
+  background:var(--well);
+  border:1px solid var(--line);
+  border-radius:8px;
+  margin:15px 0 0;
+  font:13px/1.6 var(--mono);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.proposal-pins {margin:0;padding:0;list-style:none}
+.proposal-pins li {display:grid;gap:3px;padding-top:17px;font-size:14px}
+.proposal-pins li + li {margin-top:14px;border-top:1px solid var(--line)}
+.proposal-pins span {color:var(--copy)}
+.proposal-next, .proposal-note {padding:18px;border-radius:8px;border:1px solid var(--gold-line);background:var(--gold-wash)}
+.proposal-note {color:var(--gold);font-size:14px}
+.proposal-next {gap:12px}
+.proposal-next > code {color:var(--gold-light);font-size:13px}
+.proposal-next .proposal-actions {margin:5px 0}
+.proposal-next p {color:var(--copy)}
+.proposal-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:840px) {
+  .proposal-layout {grid-template-columns:minmax(0,1fr)}
+  .proposal-help {max-width:66ch}
+  .proposal-inputs .field :is(input, select) {font-size:16px}
+}
+@media(max-width:540px) {
+  .proposal-source {justify-self:stretch}
+  .proposal-source button {padding-inline:9px;flex:auto;min-height:44px}
+  .proposal-ref, .proposal-meta {grid-template-columns:minmax(0,1fr)}
+  .proposal-meta {gap:4px}
+  .proposal-meta dd + dt {margin-top:8px}
+  .proposal-identity {grid-template-columns:58px minmax(0,1fr);gap:12px}
+  .proposal-form .proposal-actions .btn, .proposal-next .proposal-actions .btn {width:100%}
+  .proposal-form .proposal-actions {justify-content:center}
+  .proposal-form, .proposal-report {gap:18px}
+  .proposal-next {padding:14px}
+  .proposal-next .proposal-actions .btn {padding-inline:10px}
+}
+
+.proposal-other {margin:18px 0;line-height:1.55}
+.proposal .proposal-source {max-width:100%;flex-wrap:wrap}
+.proposal-inputs .field input[type=file] {padding:8px;white-space:nowrap;text-overflow:ellipsis}
+.proposal-inputs input::file-selector-button {
+  background:var(--gold-wash);color:var(--gold-light);border:1px solid var(--gold-line);
+  padding:7px 11px;border-radius:4px;margin-right:12px;cursor:pointer;font:inherit
+}
+@media(max-width:480px) {
+  .proposal .proposal-source button {padding-inline:5px;min-width:0;font-size:13px}
+}
+
+#last-export:not([hidden]) {
+  display:flex;flex-wrap:wrap;align-items:center;gap:7px 16px;padding:10px 16px;
+  border:1px solid var(--gold-line);border-radius:8px;background:var(--gold-wash);
+  font-size:14px;line-height:1.5;color:var(--muted);
+}
+#last-export span {margin-right:auto;min-width:0;overflow-wrap:anywhere}
+#last-export strong {margin-left:5px;color:var(--ink)}
+#last-export button {font-size:inherit}
+.proposal-next textarea {width:100%;min-width:0;resize:vertical;font:14px/1.5 var(--mono);margin:6px 0 14px}

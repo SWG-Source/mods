@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://swg-source.github.io/mods/">
 <meta property="og:site_name" content="JAFFM Outpost">
 <meta property="og:type" content="website">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com/edgewoodnm/razor-crest-pob/d0996909896ddf5542f1d34ff33abd7d4c024f27/art/game/; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <title>JAFFM Outpost · SWG Source mods · Preview · Demo · Testing</title>
@@ -22,6 +22,8 @@
 <link rel="stylesheet" href="ui/collections.css">
 <link rel="stylesheet" href="ui/library.css">
 <link rel="stylesheet" href="ui/registries.css">
+<link rel="stylesheet" href="ui/start.css">
+<link rel="stylesheet" href="ui/proposal.css">
 <link rel="stylesheet" href="ui/compose.css">
 <link rel="stylesheet" href="ui/share.css">
 <link rel="stylesheet" href="ui/palette.css">
@@ -45,7 +47,7 @@
 <meta property="og:image" content="https://swg-source.github.io/mods/preview-media/ship-hull.webp">
 <meta property="og:image:alt" content="Old Flurry Development Team’s Razor Crest model">
 </head>
-<body><div class="preview-notice" role="note"><b>Preview · Demo · Testing</b><span>Explore the catalog without installing anything.</span></div>
+<body><div class="preview-notice" role="note"><b>Preview · Demo · Testing</b><span>Explore, create and share mods for the SWG Web Client.</span></div>
 <a class="skip" href="#outpost" id="skip">Skip to content</a>
 <header class="top">
  <div class="inner">
@@ -64,11 +66,19 @@
  </div>
 </header>
 <div class="context inner" id="context"></div>
+<aside id="release-notice" class="inner" role="status" hidden>
+  A newer catalog is ready. <a href="#registry">See the latest release</a> when you finish here.
+</aside>
+<aside id="last-export" class="inner" hidden>
+  <span>Last export in this tab <strong></strong></span>
+  <a class="lnk" href="#submit?last=1">Check export</a>
+  <button type="button" class="lnk">Forget</button>
+</aside>
 <main id="outpost" tabindex="-1"><p>Loading your catalog…</p><noscript>The interactive catalog needs JavaScript. <a href="registry/index.html">Browse the registry without JavaScript</a>.</noscript></main>
 <footer class="inner foot">
  <div class="column"><strong>JAFFM Outpost</strong><span class="small">SWG Web Client mods and authoring tools</span></div>
  <nav class="row" aria-label="Resources">
-  <a href="preview-media/CREDITS.txt">Artwork credits</a><a href="registry/index.html">Registry &amp; sources</a><a href="#tools">Modding tools</a><a href="#guides">Guides</a><a href="#updates">Updates</a>
+  <a href="preview-media/CREDITS.txt">Artwork credits</a><a href="#registry">Registry</a><a href="#start">Get started</a><a href="#submit">Submit a mod</a><a href="#start/report">Report a problem</a><a href="#tools">Modding tools</a><a href="#guides">Guides</a><a href="#updates">Updates</a>
  </nav>
 </footer>
 <div id="message" role="status" aria-live="polite"></div>

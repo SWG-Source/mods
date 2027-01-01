@@ -1,0 +1,25 @@
+# Submit a mod or collection
+
+[Check an export](#submit) privately. You control what goes on GitHub. Maintainers review requests for the signed catalog.
+
+## Make a complete file
+
+- In [HUD Studio](#hud), choose **New HUD**. Combine **Health and action** with **Compass bearing**. Add a name, credit and description. If you have permission to share, replace **Private use only** with your terms. Choose **Export project JSON**. A manifest omits credit, terms and history.
+- To let players choose extras, [build a collection](#compose) from published releases. Choose **Export collection** on its latest revision.
+
+## Check privately
+
+Choose **Check export** beside **Last export in this tab**. The tab remembers one complete export up to 2 MiB. **Forget** clears the in-memory copy. Your download stays intact.
+
+After a reload or in another tab, choose [Submit](#submit) → **Local file**, select your JSON and choose **Check file**. The file stays in your browser. Resolve missing dependencies. For updates, keep published history and add one release.
+
+## Request a public review
+
+1. Commit the full export to your public GitHub repository. Copy the JSON file’s link.
+2. In [Submit](#submit) → **GitHub link**, paste it and choose **Check file**. Confirm the owner, commit and release. **Already published** means this version has a reviewed file.
+3. For an eligible release, choose **Preview proposal JSON**, then **Download proposal**. Add only that proposal to the displayed `submissions/` path in your fork of `SWG-Source/mods`.
+4. Open **Draft a pull request description**. Complete the five prompts and choose **Copy description**. Follow the [submission rules](https://github.com/SWG-Source/mods/blob/outpost-registry/docs/Submissions.md) to open a pull request targeting `SWG-Source/mods` on `outpost-registry`.
+
+## Already have a ZIP or galaxy project?
+
+[Check a repository](#import) with a public GitHub release or commit link. This lists details for manual review without installing files. For ships or species, confirm [matching files](Galaxy-files.md) with your galaxy operator.

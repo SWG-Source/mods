@@ -1,3 +1,4 @@
+import { isStarter, releaseFile } from '../registry/listings.mjs';
 import { resolveProfile } from '../resolve.mjs';
 import { adapterFor, describeSetting, selection } from '../adapters/index.mjs';
 import { compareVersions, selectionProblem, validateCollectionExport, validateProfile } from '../model.mjs';
@@ -106,7 +107,7 @@ function card(ctx, collection, profile, projects) {
     </div>
     <div class="detail">
       <h3><a href="#collection/${esc(collection.id)}">${esc(collection.title)}</a></h3>
-      <span class="small">By ${esc(collection.by)} · Revision ${latest.revision}</span>
+      <span class="small">${isStarter(releaseFile(ctx, 'collection', collection.id, latest.revision)) ? 'Example · ' : ''}By ${esc(collection.by)} · Revision ${latest.revision}</span>
       <p>${esc(collection.description)}</p>
       ${hasCommunity(ctx.state) ? renderSignals(ctx, 'collection', collection) : ''}
       <div class="card-bottom">
@@ -120,7 +121,9 @@ function card(ctx, collection, profile, projects) {
 function gallery(ctx) {
   const { state, icon, art, esc } = ctx;
   const profile = selected(state);
-  const { collections, features } = state.catalog;
+  const { features } = state.catalog;
+  const isExample = item => isStarter(releaseFile(ctx, 'collection', item.id, ordered(item)[0].revision));
+  const collections = [...state.catalog.collections].sort((a,b) => Number(isExample(a)) - Number(isExample(b)));
   const projects = projectMap(state.catalog);
   return `<div class="pair collection-heading">
     <div class="lead"><span class="eyebrow">Community</span>
@@ -560,6 +563,9 @@ function toolsPanel(page) {
       <button class="btn full" type="button" id="collection-link"${page.problem ? ' disabled' : ''}>${icon('link')} Copy link with my choices</button>
     </div>
     ${loopback ? '<small>This link works only on this computer. Share the JSON file to use these choices elsewhere.</small>' : ''}
+    ${profile ? '' : `<small class="full">This JSON includes your choices. Open it in the Web Client under <strong>Mods → Collections → Open a collection</strong>.
+      <a href="#start?item=collection/${id}/${revision.revision}">Setup guide</a> ·
+      <a href="#start/report?item=collection/${id}/${revision.revision}">Report a problem</a></small>`}
     <details id="collection-help"><summary>How to use the file</summary>
       <p>Open <strong>Mods → Collections → Open a collection</strong> in the Web Client. Select the file and review your choices before saving a profile.</p>
       <p>The file includes revision history, project IDs, exact versions and your selected extras. Your profile, game files and artwork stay private.</p>

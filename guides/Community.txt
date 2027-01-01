@@ -1,4 +1,12 @@
-# Community rankings
+# Community feedback
+
+This GitHub Pages preview has no live ratings, endorsements, download rankings or Trending chart. Saving or following a listing is private to this browser.
+
+[Draft a report](#start/report) to share feedback. Copy it and reply where you saw the preview. For Web Client or Outpost interface problems, the report page links to the issue tracker. Nothing is posted for you. To request a listing, [submit a mod or collection](Submitting.md).
+
+## On a participating host
+
+The rest of this guide describes catalogs where an operator has enabled the community service. Running the Web Client on your computer does not enable it.
 
 Open **Trending** on a participating catalog at `/outpost/#trending`. Choose a listing to see its totals and leave feedback. With a [configured feed](Hosting.md#connect-a-local-web-client), **View hosted listing** opens the hosted catalog. The local Web Client sends no profiles, game activity or local import IDs to the community service.
 

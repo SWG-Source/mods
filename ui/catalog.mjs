@@ -1,5 +1,8 @@
+import { isStarter, releaseFile } from '../registry/listings.mjs';
+import { reviewedFile } from '../registry/live.mjs';
+import { saveReviewed } from './registries.mjs';
 import { bindCapture, captureCover, captureInset, capturePanel } from './captures.mjs';
-import { setViewQuery } from './view-link.mjs';
+import { setViewQuery, copyViewLink } from './view-link.mjs';
 import { bindShip, bindShipPosters, localShip, shipInspector, shipPoster, shipViewParams } from './ship.mjs';
 import { renderExhibit, bindExhibit, previewCover } from './preview.mjs';
 import { compareVersions, dependencyIssue, TYPOGRAPHY, VITALS_TEXT } from '../model.mjs';
@@ -12,7 +15,7 @@ const communityEnabled = state => state.mode === 'catalog' && state.community ==
 const batchSize = 24;
 const view = { category: 'all', order: 'featured', saved: false, slide: 0, limit: batchSize, query: '' };
 const categories = [
-  ['all', 'All'], ['preview', 'Previews'], ['hud', 'Ground HUD'], ['collection', 'Collections'], ['feature', 'Galaxy'],
+  ['all', 'All'], ['community', 'Community releases'], ['preview', 'Previews'], ['hud', 'Ground HUD'], ['collection', 'Collections'], ['feature', 'Galaxy'],
   ['typography', 'Text size'], ['adapter', 'Client adapters'], ['painting', 'Paintings'], ['palette', 'Palettes'], ['accent', 'Accents']
 ];
 const orders = [
@@ -176,6 +179,7 @@ function colorStrip(manifest) {
 
 export function card(ctx, kind, obj, meta = describe(kind, obj)) {
   const { art, esc, icon } = ctx;
+  const original = sourceFile(ctx, kind, obj, meta);
   const ship = kind === 'feature' && localShip(ctx, obj);
   const subjects = kind === 'preview' ? previewSubjects(ctx, obj.id) : [];
   const model = subjects.length && ctx.route === 'discover' && ctx.query.trim()
@@ -189,7 +193,7 @@ export function card(ctx, kind, obj, meta = describe(kind, obj)) {
       : isPainting(meta.manifest) ? paintingThumbnail(ctx, meta.manifest)
       : captureCover(ctx, kind, obj) || `<img src="${esc(art(obj.art))}" loading="lazy" alt="">`}
       ${kind === 'project' ? captureInset(ctx, kind, obj) : ''}
-      ${subjects.length ? '' : `<span class="tag">${icon(meta.icon)}${['numeric-vitals','precision-target','radar-compass','pilots-field-kit','pathfinder'].includes(obj.id) ? 'Example · ' : ''}${esc(meta.label)}${ship ? ' · 3D' : ''}</span>`}
+      ${subjects.length ? '' : `<span class="tag">${icon(meta.icon)}${isStarter(original) ? 'Example · ' : ''}${esc(meta.label)}${ship ? ' · 3D' : ''}</span>`}
       ${meta.category === 'palette' || meta.category === 'accent' ? colorStrip(meta.manifest) : ''}
     </div>
     <div class="detail">
@@ -210,16 +214,27 @@ export function card(ctx, kind, obj, meta = describe(kind, obj)) {
   </article>`;
 }
 
-function entries(catalog) {
+function sourceFile(ctx, kind, obj, meta) {
+  if (kind === 'project') return releaseFile(ctx, kind, obj.id, meta.manifest.version);
+  if (kind === 'collection') return releaseFile(ctx, kind, obj.id, latestRevision(obj).revision);
+}
+
+function entries(ctx, catalog) {
   const rows = [];
   for (const [kind, objects] of [
     ['project', catalog.projects], ['collection', catalog.collections], ['feature', catalog.features],
     ['preview', catalog.previews ?? []]
   ]) {
-    for (const obj of objects) rows.push({ kind, obj, meta: describe(kind, obj) });
+    for (const obj of objects) {
+      const meta = describe(kind, obj);
+      const source = sourceFile(ctx, kind, obj, meta);
+      rows.push({ kind, obj, meta, contributed: !!source && !isStarter(source) });
+    }
   }
   const rank = { preview: -1, hud: 0, typography: 1, collection: 2, feature: 3, painting: 4, palette: 5, accent: 6, adapter: 7 };
-  return rows.sort((a, b) => rank[a.meta.category] - rank[b.meta.category]);
+  return rows.sort((a, b) => Number(b.contributed) - Number(a.contributed) ||
+    (a.contributed ? b.meta.date.localeCompare(a.meta.date) : 0) ||
+    rank[a.meta.category] - rank[b.meta.category]);
 }
 
 const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
@@ -390,7 +405,7 @@ function discover(ctx) {
     view.limit = batchSize;
     view.query = query;
   }
-  const rows = entries(state.catalog);
+  const rows = entries(ctx, state.catalog);
   const url = new URLSearchParams(location.hash.split('?')[1]);
   view.category = url.get('category') || 'all';
   view.order = url.get('sort') || 'featured';
@@ -402,13 +417,14 @@ function discover(ctx) {
   const slide = Number(url.get('pick'));
   view.slide = Number.isInteger(slide) && slide > 0 && slide <= choices.length ? slide-1 : 0;
   const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
-  const available = categories.filter(([category]) => category === 'all' || rows.some(row => row.meta.category === category));
+  const matches = (row, category) => category === 'community' ? row.contributed : row.meta.category === category;
+  const available = categories.filter(([category]) => category === 'all' || rows.some(row => matches(row, category)));
   const sortOptions = communityEnabled(state) ? [...orders, ...communityOrders] : orders;
   if (!sortOptions.some(([value]) => value === view.order)) view.order = 'featured';
   if (!available.some(([category]) => view.category === category)) view.category = 'all';
   const projects = new Map(state.catalog.projects.map(project => [project.id, project]));
   const results = rows.filter(row => {
-    if (view.category !== 'all' && row.meta.category !== view.category) return false;
+    if (view.category !== 'all' && !matches(row, view.category)) return false;
     if (!included(row)) return false;
     if (!terms.length) return true;
     const examples = row.kind === 'preview' && state.localPreviews?.find(item=>item.id===row.obj.id);
@@ -442,7 +458,12 @@ function discover(ctx) {
     <h1 class="query-title wrap">“${esc(query.trim())}”</h1>
     <button type="button" class="smallbtn soft" data-catalog-clear>${icon('close')} Clear search</button>
   </div>` : hero(ctx, choices)}${galleryShortcuts(ctx, terms, results)}
-  ${terms.length ? '' : '<nav class="outpost-links" aria-label="Community links"><a href="#preview/hd-remaster">HD Remaster <span>Compare screenshots</span></a><a href="archive/index.html">Community archive <span>14 original uploads</span></a><a href="registry/index.html">Registry <span>Signed files and sources</span></a><a href="https://github.com/SWG-Source/mods/blob/outpost-registry/docs/Submissions.md">Submit a mod <span>Creator guide ↗</span></a></nav>'}
+  ${terms.length ? '' : `<nav class="outpost-links" aria-label="Community links">
+    ${state.localPreviews?.length ? '<a href="#preview/hd-remaster">HD Remaster <span>Compare screenshots</span></a>' : ''}
+    <a href="archive/index.html">Community archive <span>14 original uploads</span></a>
+    <a href="#registry">Registry <span>Review files</span></a>
+    <a href="#submit">Submit a mod <span>Check an export ${icon('arrow')}</span></a>
+  </nav>`}
   <section id="catalog" aria-labelledby="catalog-heading">
     <div class="headline"><h2 id="catalog-heading">${terms.length ? 'Search results' : 'Browse the catalog'}</h2>
       <div class="actions">
@@ -838,6 +859,8 @@ function projectPage(ctx, project, release) {
   const { manifest } = release;
   const info = projectInfo(manifest);
   const hosted = state.mode === 'catalog';
+  const record = releaseFile(ctx, 'project', project.id, manifest.version);
+  const starter = isStarter(record);
   const painting = isPainting(manifest);
   const screenshots = capturePanel(ctx, 'project', project, manifest.version);
   const changes = isHud(manifest) ? hudChanges(ctx, manifest)
@@ -847,7 +870,7 @@ function projectPage(ctx, project, release) {
     : isPalette(manifest) ? paletteColors(ctx, manifest) : accentColors(ctx, manifest);
   const download = `${painting ? `<small>Includes artwork from every release through v${esc(manifest.version)}. Share only if you have permission for all of it.</small>` : ''}
     <button type="button" class="${hosted ? 'btn primary full' : 'smallbtn'}" data-catalog-export>
-      ${icon('download')} ${painting ? 'Export project with artwork' : 'Download project JSON'}</button>`;
+      ${icon('download')} ${painting ? 'Export project with artwork' : record ? 'Download project JSON' : 'Export from catalog'}</button>`;
   return `${crumb(ctx, project.title)}
     <div class="split detailPage catalog-project wrap">
       ${screenshots || (painting ? `<figure class="catalog-painting full">
@@ -858,14 +881,20 @@ function projectPage(ctx, project, release) {
       </div>`)}
       <aside class="stack">
         <section class="box">
-          <div class="eyebrow">${icon(info.icon)} Personal · ${esc(info.label)}</div>
+          <div class="eyebrow">${icon(info.icon)} ${starter ? 'Starter example' : record ? 'Community release' : 'Personal'} · ${esc(info.label)}</div>
           <h1>${esc(project.title)}</h1>
           <div class="row muted"><span>By ${esc(project.by)}</span>${dot}<span>v${esc(manifest.version)}</span></div>
           ${painting ? `<span class="small">${state.localIds.includes(project.id) ? 'Local project' : 'Catalog project'} · All matching frames on this client</span>` : ''}
           <p class="intro">${esc(project.description)}</p>
-          ${hosted ? `${download}<small>Open this release in your local Web Client manager to review it in a profile.</small>`
+          ${hosted ? `${download}
+            ${record ? `<small>Checked against the <a href="#registry">signed file index</a> before download.</small>` : '<small>Exported from the catalog. No separate source file is listed.</small>'}
+            <small>Open the JSON in your local Web Client under <strong>Mods → Registries → Open a file</strong>. <a href="#start?item=project/${esc(project.id)}/${esc(manifest.version)}">Setup guide</a></small>`
             : profileActions(ctx, manifest)}
           <div class="row">${bookmark(ctx, 'project', project)}${follow(ctx, 'project', project)}</div>
+          ${hosted ? `<div class="row release-actions">
+            <button class="lnk row" type="button" data-release-link>${icon('link')} Copy release link</button>
+            <a class="lnk" href="#start/report?item=project/${esc(project.id)}/${esc(manifest.version)}">Report a problem</a>
+          </div>` : ''}
         </section>
         ${renderSignals(ctx, 'project', project, true)}
         <section class="box">
@@ -1105,6 +1134,9 @@ export function bindCatalog(ctx) {
   if (!release) return;
   const picture = ctx.root.querySelector('[data-catalog-painting]');
   if (picture) void showPaintingPreview(picture, release.manifest, `${project.title} · ${paintingLabel} · v${release.manifest.version}`);
+  const copy = ctx.root.querySelector('[data-release-link]');
+  if (copy) copy.onclick = () => copyViewLink(ctx, copy,
+    location.origin + location.pathname + '#project/' + project.id + '/' + release.manifest.version);
   const exportButton = ctx.root.querySelector('[data-catalog-export]');
   exportButton.addEventListener('click', async () => {
     if (exportButton.disabled) return;
@@ -1112,7 +1144,14 @@ export function bindCatalog(ctx) {
     exportButton.setAttribute('aria-busy', 'true');
     try {
       const { version } = release.manifest;
-      if (communityEnabled(ctx.state)) {
+      const published = ctx.registry?.release;
+      const source = releaseFile(ctx, 'project', project.id, version);
+      if (source) {
+        const bytes = await reviewedFile(published, source);
+        if (!exportButton.isConnected) return;
+        saveReviewed(source, bytes);
+        ctx.notify('Verified the original release and sent it to your browser.');
+      } else if (communityEnabled(ctx.state)) {
         await downloadListing(ctx, 'project/' + project.id, { version });
       } else {
         const releases = project.releases.filter(row => compareVersions(row.manifest.version, version) <= 0);
