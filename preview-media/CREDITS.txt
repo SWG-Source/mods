@@ -1,0 +1,7 @@
+Razor Crest POB by the Old Flurry Development Team. Copyright (c) 2026 Old Flurry.
+Strictly noncommercial fan art. See OLD-FLURRY-LICENSE.txt for the full notice.
+https://github.com/edgewoodnm/razor-crest-pob/tree/d0996909896ddf5542f1d34ff33abd7d4c024f27
+
+Outpost supplies web gallery renders, viewing angles, lighting, a floor overlay and a browser adapter for the original art. The optional chair and terminal from the game are omitted. The viewer reads the original artwork at the revision above. Third-party rights remain with their owners. No endorsement is implied.
+
+The web renderer uses Three.js 0.180.0 under the MIT license. See THREE-LICENSE.txt.
