@@ -225,3 +225,17 @@
 .release-actions {justify-content:space-between;gap:8px 16px;flex-wrap:wrap;font-size:14px}
 .release-actions button.lnk {font-size:inherit}
 .release-actions svg {width:16px;height:16px}
+
+.catalog-hero .source-cover, .catalog-tile .source-cover, .catalog-proposal .source-cover {
+  filter: grayscale(1) sepia(.9) saturate(1.6);
+}
+.catalog-hero:has(.source-cover) .hero-content { max-width: min(810px, 100%); }
+.catalog-hero:has(.source-cover) h1 { font-size: clamp(32px, 4vw, 62px); text-wrap: balance; }
+.catalog-hero:has(.source-cover) > .shade {
+  background: linear-gradient(90deg, #090804f5 0%, #0c0909c2 38%, #0b090700 87%);
+}
+@media (max-width: 850px) {
+  .catalog-hero:has(.source-cover) > .shade {
+    background: linear-gradient(0deg, #0b0a08fa 0%, #0b0a08bd 60%, #0b0a081c 100%);
+  }
+}

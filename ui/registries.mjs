@@ -81,7 +81,7 @@ export function renderRegistries(ctx) {
     ${catalog.features.length ? `<section class="box reg-galaxies">
       <h2>Galaxy projects</h2><p>These projects require support from a server operator. Check the matching client files before playing.</p>
       ${catalog.features.map(item => `<a class="reg-feature" href="#feature/${esc(item.id)}">
-        ${icon('ship')} <strong>${esc(item.title)}</strong> <span>${esc(item.by)}</span> ${icon('next')}</a>`).join('')}
+        ${icon(item.delivery ? 'ship' : 'globe')} <strong>${esc(item.title)}</strong> <span>${esc(item.by)} · ${item.delivery ? 'Player files' : 'Source only'}</span> ${icon('next')}</a>`).join('')}
     </section>` : ''}
     <details class="registry-technical">
       <summary>Publisher and signature details</summary>

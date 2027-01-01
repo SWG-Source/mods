@@ -8,3 +8,22 @@
 .preview-notice{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 16px;background:#211c11;color:#e2d7bc;border-bottom:1px solid #49391b;padding:8px 15px;text-align:center;font-size:13px;line-height:1.4}.preview-notice b{font-size:12px;font-weight:720;text-transform:uppercase;letter-spacing:.105em;color:#f3cc78}@media(max-width:620px){.preview-notice span{display:none}}
 
 img[src$="ship-hull.webp"]{object-fit:contain!important;background:#191712}
+
+.source-summary {
+  padding: clamp(20px, 3vw, 36px);
+  background: linear-gradient(145deg, #221e14, var(--panel) 75%);
+  border: 1px solid #504221;
+  border-radius: 10px;
+}
+.source-summary dl { margin: 12px 0 0; }
+.source-summary dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.source-summary dd { margin: 0; color: var(--g); font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.source-cover { filter: grayscale(1) sepia(.9) saturate(1.6); }
+.summary:has(.source-summary) h1 { text-wrap: balance; }

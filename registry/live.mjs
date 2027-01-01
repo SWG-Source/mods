@@ -10,8 +10,8 @@ export const registryRoot = 'https://raw.githubusercontent.com/SWG-Source/mods/o
 export const publisher = '5de75d0f5be4752d3996d27899abd268c2f392bc3153780482268c226e06e305';
 const keySpki = 'MCowBQYDK2VwAyEAPweFJfn4mpqKaLMJtuM9VmY6yQ8W5Y+41MBxUyBQBXc=';
 const bundledHashes = [
-  '637b94d29cd53afeefac5a300e24e956579ee9fd4a00100b5b4c1d6ad71c8036',
-  '376aad6fdf9a982b057b978ff16dfb3fe8778eb38b09250b628319b9f8ab5ecb'
+  'bab10371563cd56d55e79516e7a03ceef3a20bad86aa644e807d6bbd2313c82f',
+  '707cd80644969df4eb2248c2487148a994db98a0aff0ad70dcd4837a5bd8afd0'
 ];
 const limit = 2 * 1024 * 1024;
 const encode = value => new TextEncoder().encode(stable(value));

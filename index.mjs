@@ -145,7 +145,13 @@ async function checkRegistry(manual = false) {
       }
       // Do not tear down a form, an editor, or a gallery in the middle of a visit.
       // A normal navigation will pick up the newer release.
-      const quiet = ['discover','new','updates','registry','registries'].includes(ctx.route.split('/')[0]);
+      // A shared link can point at a feature newer than the bundled catalog.
+      // Refresh that missing page without disturbing an already open viewer.
+      const [page, id, extra] = ctx.route.split('/');
+      const found = page === 'feature' && extra === undefined &&
+        root.querySelector('[data-missing-listing]') &&
+        publisherSession.release.catalog.features.some(item => item.id === id);
+      const quiet = found || ['discover','new','updates','registry','registries','galaxies'].includes(page);
       if (!quiet || root.querySelector('input:focus,textarea:focus,[data-file-index] [disabled]')) {
         document.querySelector('#release-notice').hidden = false;
         return;

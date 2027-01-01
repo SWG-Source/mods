@@ -204,6 +204,7 @@ function operators(ctx) {
       </aside>
       <section class="start-walk">
         <h2>Hosting at home</h2>
+        ${publishedCatalog.features.some(row => !row.delivery) ? `<p>For a <strong>Source only</strong> listing, start with the creator’s integration notes. Build and test the client and server changes together before inviting players. <a href="#galaxies">Browse galaxy projects</a>.</p>` : ''}
         <ol class="start-steps" role="list">
           <li><h3>Prepare both halves</h3>
             <p>Choose the approved source and check its license. Build the server kit and matching client patch together from your own game data. Keep the operator package and signing keys private.</p>

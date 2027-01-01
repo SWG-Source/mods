@@ -15,7 +15,7 @@ const communityEnabled = state => state.mode === 'catalog' && state.community ==
 const batchSize = 24;
 const view = { category: 'all', order: 'featured', saved: false, slide: 0, limit: batchSize, query: '' };
 const categories = [
-  ['all', 'All'], ['community', 'Community releases'], ['preview', 'Previews'], ['hud', 'Ground HUD'], ['collection', 'Collections'], ['feature', 'Galaxy'],
+  ['all', 'All'], ['community', 'Community projects'], ['preview', 'Previews'], ['hud', 'Ground HUD'], ['collection', 'Collections'], ['feature', 'Galaxy'],
   ['typography', 'Text size'], ['adapter', 'Client adapters'], ['painting', 'Paintings'], ['palette', 'Palettes'], ['accent', 'Accents']
 ];
 const orders = [
@@ -154,15 +154,35 @@ function follow({ state, esc, icon }, kind, obj) {
     ${icon(on ? 'check' : 'plus')}${on ? 'Following' : 'Follow'}</button>`;
 }
 
+// The registry keeps a listing's repository identity across releases.
+// Only promote a single pinned directory under the same GitHub repository.
+function galaxyModule(feature) {
+  if (feature.delivery || !/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+$/.test(feature.source))
+    return null;
+  const lines = feature.requirement.trim().split(/\r?\n/);
+  const prefix = feature.source + '/tree/';
+  const pins = lines.map(line => line.trim()).filter(line => line.startsWith(prefix));
+  if (pins.length !== 1) return null;
+  const [hash, ...parts] = pins[0].slice(prefix.length).split('/');
+  if (!/^[0-9a-f]{40}$/.test(hash) || parts.length > 12 || parts.join('/').length > 240 ||
+      parts.some(part => !/^[A-Za-z0-9_.-]+$/.test(part) || part === '.' || part === '..') ||
+      new URL(pins[0]).href !== pins[0]) return null;
+  const text = lines.filter(line => line.trim() !== pins[0]).join('\n')
+    .replace(/\n+Pinned source and integration notes\s*$/, '').trim();
+  return { url:pins[0], text: text || 'See the pinned source for integration instructions.' };
+}
+
 function sourceLink({ esc, icon, state }, kind, entry, style = 'smallbtn') {
   if (!entry.source) return '';
   // External links always leave the manager in a separate tab.
-  const url = new URL(entry.source);
+  const pin = kind === 'feature' && galaxyModule(entry);
+  const url = new URL(pin ? pin.url : entry.source);
+  const label = pin ? 'Source and integration notes' : 'View source on ' + url.hostname;
   if (url.protocol !== 'https:' || url.username || url.password) return '';
   const referral = communityEnabled(state) && url.origin !== location.origin
     ? ` data-community-referral="${esc(kind + '/' + entry.id)}"` : '';
   return `<a class="${esc(style)}" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer"${referral}>
-    ${icon('link')} View source on ${esc(url.hostname)}</a>`;
+    ${icon('link')} ${esc(label)}</a>`;
 }
 
 // Use SVG presentation attributes so that swatches also work under style-src 'self'.
@@ -191,7 +211,7 @@ export function card(ctx, kind, obj, meta = describe(kind, obj)) {
   return `<article class="tile catalog-tile wrap" data-listing="${esc(kind + '/' + obj.id)}">
     <div class="photo">${kind === 'preview' ? previewCover(ctx, obj, false, model?.id) : ship ? shipPoster(ctx, obj)
       : isPainting(meta.manifest) ? paintingThumbnail(ctx, meta.manifest)
-      : captureCover(ctx, kind, obj) || `<img src="${esc(art(obj.art))}" loading="lazy" alt="">`}
+      : captureCover(ctx, kind, obj) || `<img${kind === 'feature' && galaxyModule(obj) ? ' class="source-cover"' : ''} src="${esc(art(obj.art))}" loading="lazy" alt="">`}
       ${kind === 'project' ? captureInset(ctx, kind, obj) : ''}
       ${subjects.length ? '' : `<span class="tag">${icon(meta.icon)}${isStarter(original) ? 'Example · ' : ''}${esc(meta.label)}${ship ? ' · 3D' : ''}</span>`}
       ${meta.category === 'palette' || meta.category === 'accent' ? colorStrip(meta.manifest) : ''}
@@ -228,7 +248,9 @@ function entries(ctx, catalog) {
     for (const obj of objects) {
       const meta = describe(kind, obj);
       const source = sourceFile(ctx, kind, obj, meta);
-      rows.push({ kind, obj, meta, contributed: !!source && !isStarter(source) });
+      // Source-only galaxy contributions have a signed catalog entry but no download record.
+      const contributed = kind === 'feature' ? !!obj.source : !!source && !isStarter(source);
+      rows.push({ kind, obj, meta, contributed });
     }
   }
   const rank = { preview: -1, hud: 0, typography: 1, collection: 2, feature: 3, painting: 4, palette: 5, accent: 6, adapter: 7 };
@@ -514,7 +536,7 @@ function crumb({ esc, icon }, title) {
 }
 
 function missing(ctx, project) {
-  return `<div class="box wrap"><h1>${project ? 'Release unavailable' : 'Listing unavailable'}</h1>
+  return `<div class="box wrap" data-missing-listing><h1>${project ? 'Release unavailable' : 'Listing unavailable'}</h1>
     <p>${project ? 'This exact version is missing from the current catalog.' : 'This listing is missing from the current catalog.'}</p>
     ${project ? `<a class="btn" href="#project/${ctx.esc(project.id)}">See available versions</a>` : ''}
     <a class="btn soft" href="#discover">Browse the catalog</a></div>`;
@@ -925,6 +947,8 @@ function featurePage(ctx, feature) {
   const local = ctx.state.mode === 'local';
   const delivery = !!feature.delivery;
   const files = renderGalaxyFiles(ctx, feature);
+  const module = galaxyModule(feature);
+  const paragraphs = text => text.split(/\r?\n\s*\r?\n/).map(part => `<p>${esc(part)}</p>`).join('');
   const viewer = shipInspector(ctx,feature);
   const params = shipViewParams().toString();
   const galleryLink = delivery && local && ctx.state.feed?.status === 'current' &&
@@ -933,7 +957,7 @@ function featurePage(ctx, feature) {
     ? hostedLink(ctx, 'feature/'+feature.id+(params ? '?'+params : ''), 'Open local gallery') : '';
   return `${crumb(ctx, feature.title)}
     <section class="${viewer ? 'ship-heading' : 'hero media catalog-hero wrap'}">
-      ${viewer ? '' : `<img class="cover" src="${esc(art(feature.art))}" alt=""><div class="shade"></div>`}
+      ${viewer ? '' : `<img class="cover${module ? ' source-cover' : ''}" src="${esc(art(feature.art))}" alt=""><div class="shade"></div>`}
       <div class="${viewer ? '' : 'hero-content'}">
         <span class="eyebrow">${icon('globe')} Galaxy project · ${delivery ? 'Players &amp; operators' : 'Source only'}</span>
         <h1>${esc(feature.title)}</h1>
@@ -957,7 +981,7 @@ function featurePage(ctx, feature) {
       <div class="stack">
         <section class="box">
           <h2>About this project</h2>
-          <p>${esc(feature.description)}</p>
+          ${paragraphs(feature.description)}
           ${local || delivery ? sourceLink(ctx, 'feature', feature, 'btn') : ''}
           <small>Check the creator’s license and notices in the source before using any files.</small>
         </section>
@@ -966,9 +990,9 @@ function featurePage(ctx, feature) {
       <aside class="box">
         <span class="badge ${delivery ? 'gold' : 'yellow'}">${icon('globe')} ${delivery ? 'For operators' : 'Operator required'}</span>
         <h2>Galaxy requirements</h2>
-        <p>${esc(feature.requirement)}</p>
-        <p>${delivery ? 'Before joining an existing galaxy, check which release its operator supports.'
-          : 'This listing links to source code. Ask your operator about availability on your galaxy.'}</p>
+        ${paragraphs(module?.text ?? feature.requirement)}
+        ${delivery ? '<p>Before joining an existing galaxy, check which release its operator supports.</p>' :
+          module ? '' : '<p>This listing links to source code. Ask your operator about availability on your galaxy.</p>'}
         <a class="lnk row" href="#galaxies">All galaxy projects ${icon('arrow')}</a>
       </aside>
     </div>`;
@@ -990,12 +1014,12 @@ function galaxies(ctx) {
       <p>${hasFiles ? 'If you play on an existing galaxy, confirm the version with its operator before choosing files.'
         : 'These listings explain what a galaxy operator would need to deploy.'}</p>
       ${features.length ? `<div class="list">${features.map(feature => `<div class="rowEntry catalog-proposal">
-        ${shipPoster(ctx,feature) || `<img src="${esc(art(feature.art))}" alt="" loading="lazy">`}
+        ${shipPoster(ctx,feature) || `<img${galaxyModule(feature) ? ' class="source-cover"' : ''} src="${esc(art(feature.art))}" alt="" loading="lazy">`}
         <div class="info flex"><span class="badge ${feature.delivery ? 'gold' : 'yellow'}">
           ${feature.delivery ? 'Players &amp; operators' : 'Source only'}</span>
           <h3><a class="featureTitle" href="#feature/${esc(feature.id)}">${esc(feature.title)} ${icon('next')}</a></h3>
           <span class="small">By ${esc(feature.by)}${feature.delivery ? ` · Client files v${esc(feature.delivery.version)}` : ''}</span>
-          <p>${esc(feature.requirement)}</p>
+          <p>${esc(galaxyModule(feature)?.text.split(/\r?\n/)[0] ?? feature.requirement)}</p>
           ${renderSignals(ctx, 'feature', feature)}
           <div class="actions">
             <a class="smallbtn${feature.delivery ? ' primary' : ''}" href="#feature/${esc(feature.id)}">
