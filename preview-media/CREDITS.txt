@@ -5,3 +5,16 @@ https://github.com/edgewoodnm/razor-crest-pob/tree/d0996909896ddf5542f1d34ff33ab
 Outpost supplies web gallery renders, viewing angles, lighting, a floor overlay and a browser adapter for the original art. The optional chair and terminal from the game are omitted. The viewer reads the original artwork at the revision above. Third-party rights remain with their owners. No endorsement is implied.
 
 The web renderer uses Three.js 0.180.0 under the MIT license. See THREE-LICENSE.txt.
+
+Republic Officer’s Residence & Furniture Pack. Copyright (c) 2026 Old Flurry.
+Concept by C1 Jerome SII [SWGR]. Fitted artwork by the Old Flurry Development
+Team with AI assistance and Meshy. Strictly noncommercial fan art.
+Source and original terms for Old Flurry’s contributions only
+https://github.com/edgewoodnm/SWG-2.0-64-bit-Source/tree/cbde429f30c9467cbc02a1dabfb59f509bab9aa1/old-flurry/buildings/republic-residence
+https://github.com/edgewoodnm/SWG-2.0-64-bit-Source/blob/cbde429f30c9467cbc02a1dabfb59f509bab9aa1/old-flurry/LICENSE
+
+Outpost reads the creator’s original meshes, texture maps and walk surfaces
+directly from that revision. Outpost supplies the web renderer, cameras,
+studio lighting, glass approximation, floor overlay and optional furniture
+layout. Game-supplied doors, signs and terminals are omitted. All third-party
+rights remain with their owners. No endorsement is implied.

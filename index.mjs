@@ -1,5 +1,6 @@
 import { initCommunity, renderTrending, bindTrending, bindCommunity } from './ui/community.mjs';
 import { icon } from './icons.mjs';
+import { bindResidencePosters } from './ui/residence.mjs';
 import { renderCatalog, bindCatalog, card } from './ui/catalog.mjs';
 import { renderCollections, bindCollections } from './ui/collections.mjs';
 import { renderCompose, bindCompose } from './ui/compose.mjs';
@@ -293,6 +294,8 @@ function render() {
   const [draw, bind] = renderer;
   root.innerHTML = draw(ctx);
   releaseView = bind?.(ctx);
+  // Cards also appear in What's New, search, charts and saved listings.
+  bindResidencePosters(ctx);
   const title = ctx.route === 'discover' && !ctx.query ? 'Discover' : root.querySelector('h1')?.textContent;
   document.title = (title || 'Mods') + ' · JAFFM Outpost · Preview · Demo · Testing';
 }

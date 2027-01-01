@@ -3,7 +3,7 @@
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const maxCopies = 500000;
 const overBudget = 'The UV layout exceeds the drawing budget.';
-const unpack = text => Uint8Array.fromBase64
+const unpack = text => text instanceof Uint8Array ? text : Uint8Array.fromBase64
   ? Uint8Array.fromBase64(text)
   : Uint8Array.from(atob(text), c => c.charCodeAt(0));
 
@@ -16,8 +16,8 @@ function layout(part, kind, paths, remaining) {
     if (cached.copies > remaining) throw Error(overBudget);
     return cached;
   }
-  // Each triangle takes eight base64 characters and draws at least once.
-  if (part.i.length > remaining * 8) throw Error(overBudget);
+  // Each triangle takes six bytes or eight base64 characters and draws at least once.
+  if (part.i.length > remaining * (part.i instanceof Uint8Array ? 6 : 8)) throw Error(overBudget);
   const stride = kind === 'ship' ? 32 : 24;
   const offset = kind === 'ship' ? 24 : 12;
   const vertices = unpack(part.v), indices = unpack(part.i);

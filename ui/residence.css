@@ -1,0 +1,118 @@
+/* Residence shares the ship's controls, focus and full-window treatment. */
+.residence [hidden]{display:none!important}
+.residence .ship-stage{min-height:clamp(380px,min(47vw,54svh),700px);background:radial-gradient(ellipse at center,#453729,#171514 76%)}
+.residence .ship-scene{outline-offset:-3px}
+.residence.is-picking canvas.ship-scene{cursor:crosshair}
+.residence .ship-tabs button{padding-inline:16px}
+.residence .ship-options{flex-wrap:wrap}
+.residence .ship-deck{gap:4px 12px}
+.residence .ship-stats{overflow-wrap:anywhere}
+.residence [data-pick]{margin-left:auto;color:var(--gold)}
+.res-selector,.res-chooser,.res-maps{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.res-selector{padding:9px 16px;background:var(--well);border-bottom:1px solid var(--rule);justify-content:space-between}
+.res-chooser [data-piece]{min-width:210px;font-weight:600}
+.residence [data-in-room],.residence [data-furnish],.residence [data-all-pieces]{color:var(--gold);border:1px solid var(--gold-edge)}
+.residence .res-chooser :is([data-next-piece],[data-previous]){font-size:25px;width:36px;line-height:1;padding:3px}
+.res-list{display:grid;border-bottom:1px solid var(--rule)}
+.residence .res-list button{justify-content:flex-start;text-align:left}
+
+.res-map-view,.res-loading{position:absolute;inset:0}
+.res-map-view .mi-inspector{grid-template-columns:minmax(0,1fr)}
+.res-position,.res-label,.residence [data-enter]{position:absolute;left:17px;background:#11100eeb;border:1px solid #b18c557d;box-shadow:0 4px 14px #0002;color:var(--gold-light);border-radius:8px}
+.res-position,.res-label{top:15px;padding:8px 14px;font-size:14px;font-weight:650;text-align:center;user-select:none;pointer-events:none}
+.res-position{padding:7px 9px;font-size:12px}
+.res-floor svg{display:block;width:clamp(128px,13vw,192px);margin-bottom:4px}
+.res-floor [data-cell]{fill:#504b43;stroke:#504b43;stroke-width:.06}
+.res-floor [data-cell].current{fill:#ad8147;stroke:#ad8147}
+.res-floor circle{fill:#171611;stroke:#ffdea4;stroke-width:.09}
+.res-floor path{fill:#fff4d7}
+.residence [data-enter]{bottom:17px;min-height:46px;padding-inline:18px;font-weight:650;color:var(--on-gold);background:linear-gradient(110deg,#ffe0a4,#e8b86b)}
+.residence [data-enter]:is(:hover,:focus-visible){background:var(--gold-light);color:#151311}
+.res-loading{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:13px;text-align:center;padding:20px;color:var(--gold-light);background:radial-gradient(ellipse,#3a3126,#141312)}
+.res-loading [data-retry]{border:1px solid var(--gold-edge)}
+.res-note{color:var(--muted);font-size:13px;margin:5px 0 15px}
+.res-cover{background:radial-gradient(ellipse at 50% 60%,#473d30,#1c1916);width:100%;height:100%;object-fit:cover}
+.res-cover:not([src]){color:transparent}
+.res-no-cover::after{content:'Republic Officer’s Residence';position:absolute;inset:40% 8% auto;color:var(--gold);font-size:16px;text-align:center}
+@media(max-width:850px){
+  .residence .ship-bar{gap:7px;padding:9px}
+  .residence .ship-options button{min-width:36px}
+  .residence .ship-options [data-wire] span{display:none}
+  .res-selector{padding:8px 10px}
+
+  .residence .ship-stage{min-height:clamp(310px,82vw,450px)}
+}
+@media(max-width:660px){
+  .residence .ship-tabs{margin-right:0;display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:2px}
+  .residence .ship-tabs button{padding:7px 3px;letter-spacing:-.2px}
+  .residence .ship-bar [data-expand]{position:static}
+  .residence .ship-options{width:100%}
+  .residence [data-lod]{margin-right:auto}
+  .residence [data-enter]{left:8px;bottom:9px;padding:7px 12px}
+  .residence .res-position,.res-label{top:8px;left:8px}
+  .res-floor svg{width:95px}
+  .res-chooser,.res-maps{gap:4px;width:100%}
+  .residence .res-chooser [data-piece]{min-width:0;flex:1;padding:5px 2px}
+  .residence .res-chooser [data-all-pieces]{padding:6px 7px}
+
+  .residence .res-maps select{max-width:100%}
+  .residence .ship-deck{padding:8px}
+  .residence .ship-angles button{padding-inline:7px}
+  .residence [data-pick]{margin:0}
+  .residence .ship-stats{font-size:12px}
+  .residence[data-view=textures] .ship-stage{min-height:430px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .residence.is-expanded .ship-stage{min-height:175px}
+  .residence.is-expanded .res-selector{padding-block:2px}
+  .residence.is-expanded .res-floor svg{width:86px}
+}
+
+.res-preview{display:none;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;font-size:10px;font-weight:650;margin-right:10px}
+.is-expanded .res-preview{display:inline}
+.residence .res-floor [data-cell]{cursor:pointer;pointer-events:auto}
+.residence .res-floor [data-cell]:hover{fill:#d4ac72;stroke:#d4ac72}
+.residence .res-position{pointer-events:none}
+@media(max-width:660px){
+  .residence.is-expanded .res-preview{display:none}
+  .residence .res-label{padding:5px 8px;top:6px;font-size:12px}
+  .residence .res-rooms{display:grid;width:100%;grid-template-columns:repeat(3,1fr)}
+  .residence .res-rooms button{min-width:0;padding-inline:4px}
+  .residence .res-selector{gap:5px}
+  .residence .mi-inspector .mi-toolbar{padding-inline:4px}
+  .residence .mi-tools,.residence .mi-scale{gap:3px}
+  .residence .mi-message{white-space:normal;overflow-wrap:anywhere}
+}
+
+.residence.res-browsing :is(.ship-stage,.ship-deck,.ship-hint,[data-in-room],[data-wire],[data-lod]){display:none}
+.residence .res-list{gap:10px;padding:13px;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--well)}
+.residence .res-list button{align-items:stretch;flex-direction:column;justify-content:flex-start;gap:0;border:1px solid var(--line);background:var(--raised);padding:0;overflow:hidden}
+.residence .res-list button:hover,.residence .res-list button[aria-pressed=true]{border-color:var(--gold-edge);color:var(--gold)}
+.residence .res-list img{width:100%;height:auto;aspect-ratio:320/204;object-fit:cover;background:radial-gradient(ellipse at center,#3c362e,#1e1c19)}
+.residence .res-list img:not([src]){visibility:hidden}
+.residence .res-list button span{padding:10px 12px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:inherit}
+.res-list button b{color:var(--gold);font:12px var(--mono);margin-right:6px}
+@media(max-width:740px){
+  .residence .res-list{gap:6px;padding:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .residence .res-list button span{padding:8px;font-size:12px}
+  .res-list button b{display:none}
+}
+
+.res-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 22px}
+.res-heading h1{font-size:clamp(27px,2.5vw,38px);text-wrap:balance}
+.res-heading .actions{justify-content:flex-end}
+.res-heading .actions .btn{min-height:40px;padding-inline:12px}
+@media(max-width:1090px){
+  .res-heading{display:flex}
+  .res-heading .actions{justify-content:flex-start}
+}
+@media(max-width:660px){
+  .res-heading{gap:10px}
+  .res-heading h1{font-size:clamp(24px,6.8vw,30px)}
+  .res-heading .who,.res-heading .actions .btn{font-size:12px}
+  .res-heading .actions{gap:4px}
+  .res-heading .actions .btn{min-height:35px;padding:6px 7px;gap:4px}
+  .res-heading .actions .btn .i{width:15px;height:15px}
+  .crumb:has(+.res-heading){margin:1px 0 12px}
+  .crumb:has(+.res-heading) strong{display:none}
+}

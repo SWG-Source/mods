@@ -5,6 +5,7 @@ import { adapterFor, describeSetting, selection } from '../adapters/index.mjs';
 import { browserNotice, successorOffer } from './browser-shelf.mjs';
 import { captureCover } from './captures.mjs';
 import { previewCover } from './preview.mjs';
+import { residencePoster } from './residence.mjs';
 import { bindShipPosters, shipPoster } from './ship.mjs';
 import {
   bindPaintingThumbnails, hudInfo, hudLabels, isPainting, paintingLabel, paintingThumbnail, showPaintingPreview,
@@ -914,7 +915,7 @@ function browserCover(ctx, row) {
   const { kind, item, manifest } = row;
   if (kind === 'preview') return previewCover(ctx, item);
   if (isPainting(manifest)) return paintingThumbnail(ctx, manifest);
-  const picture = kind === 'feature' ? shipPoster(ctx, item) : captureCover(ctx, kind, item, false);
+  const picture = kind === 'feature' ? shipPoster(ctx, item) || residencePoster(item) : captureCover(ctx, kind, item, false);
   return picture || `<img loading="lazy" src="${ctx.esc(ctx.art(item.art))}" alt="">`;
 }
 
