@@ -192,31 +192,6 @@
   .catalog-proposal .flex { flex-basis: auto; }
 }
 
-.catalog-3d{margin-top:16px;display:flex;align-items:center;gap:17px}
-.catalog-3d .eyebrow{font-size:11px;white-space:nowrap}
-.catalog-3d>div{display:grid;flex:1;min-width:0;grid-auto-flow:column;grid-auto-columns:minmax(172px,1fr);gap:9px;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity;padding:4px 0}
-.catalog-3d a{background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:9px;padding-right:7px;border-radius:10px;overflow:hidden;color:var(--ink);font-size:13px;font-weight:600;line-height:1.26;text-decoration:none;scroll-snap-align:start}
-.catalog-3d a:hover,.catalog-3d a:focus-visible{border-color:var(--gold);color:var(--gold);outline-offset:-3px}
-.catalog-3d a .i{height:14px;width:14px;margin-left:auto;flex:none;color:var(--muted)}
-.catalog-3d img{width:min(35%,78px);height:65px;object-fit:contain;background:radial-gradient(ellipse at 50% 40%,#39352e,#181715)}
-.catalog-3d .is-cabin img{object-fit:cover}
-.catalog-3d a span{overflow-wrap:anywhere}
-.catalog-3d>div:has(> :only-child){flex:0 1 240px}
-.catalog-3d>div:has(> :nth-child(2):last-child){flex:0 1 490px}
-@media(max-width:1240px){
-  .catalog-3d{display:grid;gap:4px}
-  .catalog-3d a{padding-right:4px;gap:6px}
-  .catalog-3d a .i{display:none}
-  .catalog-3d>div:has(> :only-child){grid-auto-columns:minmax(0,240px)}
-}
-@media(max-width:850px){
-  .catalog-3d>div{grid-auto-columns:clamp(157px,42vw,190px)}
-  .catalog-3d img{width:32%}
-  .catalog-3d a{font-size:12.5px}
-}
-
-.outpost-links{display:flex;gap:12px 22px;justify-content:space-between;flex-wrap:wrap;margin:22px 0 30px;padding-bottom:20px;border-bottom:1px solid #36332b}.outpost-links a{font-weight:660;color:var(--gold);font-size:15px}.outpost-links a:hover{text-decoration:underline}.outpost-links span{margin-left:6px;font-weight:400;font-size:13px;color:#c3c0b8}@media(max-width:740px){.outpost-links{display:grid;gap:11px}.outpost-links a{display:flex;align-items:center;justify-content:space-between;gap:12px}}
-.outpost-links .i {width:15px;height:15px;color:var(--gold)}
 @media(max-width:760px){
   #context .right {display:flex;justify-content:space-between;gap:13px;flex-wrap:wrap}
   #context .right a {font-size:13px;gap:4px}

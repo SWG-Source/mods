@@ -1,5 +1,6 @@
 // Site-only exhibits. Never include screenshots in a signed release or add them to a profile.
 import { checkUpdates } from '../updates.mjs';
+import { isStarter, releaseFile } from '../registry/listings.mjs';
 
 const hd = {
   "id": "hd-remaster",
@@ -673,11 +674,20 @@ const site = {
   }
 };
 
-export function siteState(catalog) {
+export function siteState(catalog, publishedFiles) {
   const state = structuredClone(site);
   const reserved = ['projects', 'collections', 'features', 'previews'].some(
     kind => catalog[kind]?.some(entry => entry.id === hd.id));
   state.catalog = structuredClone(catalog);
+  // Only filter the site's display copy. Keep the verified registry and
+  // creator resources intact, including any future community releases.
+  const source = { publishedFiles };
+  state.catalog.projects = state.catalog.projects.filter(project =>
+    project.releases.some(({ manifest }) =>
+      !isStarter(releaseFile(source, 'project', project.id, manifest.version))));
+  state.catalog.collections = state.catalog.collections.filter(collection =>
+    collection.revisions.some(({ revision }) =>
+      !isStarter(releaseFile(source, 'collection', collection.id, revision))));
   if (!reserved && (state.catalog.previews?.length ?? 0) < 32) {
     state.catalog.previews = [...(state.catalog.previews ?? []), hd];
     state.localPreviews = structuredClone(comparisons);

@@ -382,42 +382,8 @@ function matchingSubjects(subjects, terms) {
   // Extra words can match the parent listing. A tie between subjects should
   // open its overview rather than imply a particular subject was requested.
   return {
-    matches: ranked.map(row => row.subject),
     selected: ranked[0]?.score > (ranked[1]?.score ?? 0) ? ranked[0].subject : null,
   };
-}
-
-function galleryShortcuts(ctx, terms, results) {
-  const { state, esc, icon } = ctx;
-  const links = [];
-  const add = (href, file, title, hint, cabin = false) => {
-    if (!file && cabin) return;
-    links.push(`<a href="#${esc(href)}" title="${esc(hint)}" class="${cabin ? 'is-cabin' : ''}">
-      ${file ? `<img alt="" src="preview-media/${encodeURIComponent(file)}">` : icon('image')}
-      <span>${esc(title)}</span>${icon('next')}
-    </a>`);
-  };
-  const ship = state.localShip;
-  const listed = (kind, id) => results.some(row=>row.kind === kind && row.obj.id === id);
-  if (ship && listed('feature',ship.id)) add('feature/'+ship.id+'?view=pilot', ship.posters?.cabin, 'Cockpit', 'Open the Razor Crest cockpit', true);
-  for (const item of state.localPreviews ?? []) {
-    if (!listed('preview',item.id)) continue;
-    const { matches } = matchingSubjects(item.subjects,terms);
-    // Give each kind of comparison a place in the short strip. Search keeps
-    // its own relevance order even when one type has many more examples.
-    const representatives = ['scene', 'model', 'surface'].map(kind => item.subjects.find(s => (s.kind || 'model') === kind));
-    const examples = matches.length ? matches : new Set([...representatives.filter(Boolean), ...item.subjects]);
-    for (const subject of examples) {
-      if (links.length >= 5) break;
-      add('preview/'+item.id+'?subject='+encodeURIComponent(subject.id), subject.poster, subject.title,
-        'Compare ' + subject.title + (flatPreview(subject) ? '' : ' in 3D'));
-    }
-  }
-  if (!links.length) return '';
-  return `<nav class="catalog-3d" aria-label="Jump to a preview">
-    <span class="eyebrow">${icon('box')} Open preview</span>
-    <div>${links.join('')}</div>
-  </nav>`;
 }
 
 const communityOrders = [
@@ -485,13 +451,7 @@ function discover(ctx) {
   return `${terms.length ? `<div class="pair">
     <h1 class="query-title wrap">“${esc(query.trim())}”</h1>
     <button type="button" class="smallbtn soft" data-catalog-clear>${icon('close')} Clear search</button>
-  </div>` : hero(ctx, choices)}${galleryShortcuts(ctx, terms, results)}
-  ${terms.length ? '' : `<nav class="outpost-links" aria-label="Community links">
-    ${state.localPreviews?.length ? '<a href="#preview/hd-remaster">HD Remaster <span>Compare screenshots</span></a>' : ''}
-    <a href="archive/index.html">Community archive <span>14 original uploads</span></a>
-    <a href="#registry">Registry <span>Review files</span></a>
-    <a href="#submit">Submit a mod <span>Check an export ${icon('arrow')}</span></a>
-  </nav>`}
+  </div>` : hero(ctx, choices)}
   <section id="catalog" aria-labelledby="catalog-heading">
     <div class="headline"><h2 id="catalog-heading">${terms.length ? 'Search results' : 'Browse the catalog'}</h2>
       <div class="actions">

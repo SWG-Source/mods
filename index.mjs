@@ -114,7 +114,7 @@ function paintRegistryStatus() {
 function adoptRelease() {
   if (adopting) return adopting;
   const {release} = publisherSession;
-  const state = siteState(release.catalog);
+  const state = siteState(release.catalog, release.index.files);
   adopting = createBrowserShelf(state, refreshLibrary).then(shelf => {
     ctx.shelf?.dispose();
     ctx.shelf = shelf;
